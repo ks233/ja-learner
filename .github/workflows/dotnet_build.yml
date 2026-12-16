@@ -1,74 +1,82 @@
-name: .NET x64 Build, Test, Upload
+name: Draft Windows release
 
 on:
-  workflow-dispatch: 
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
-
-      - name: Checkout Repository
-        uses: actions/checkout@v2
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v6
         with:
-          dotnet-version: 6.0.x
+          persist-credentials: false
 
-      - name: Restore dependencies
-        run: dotnet restore
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Webview/package-lock.json
 
-      - name: Clone and build Vue.js project
+      - name: Build WebView
+        working-directory: src/Webview
         run: |
-          git clone https://github.com/ks233/ja-learner-webview
-          cd ja-learner-webview
-          npm install
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm run build
-          mkdir -p ../ja-learner/dist_vue
-          mv dist ../ja-learner/dist_vue
 
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
 
-      - name: Build C# project for Windows
-        run: dotnet build ja-learner.sln -c Release --no-restore
+      - name: Publish Windows client
+        run: dotnet publish src/JaLearner/ja-learner.csproj -c Release -r win-x64 --self-contained false -o staging/ja-learner
 
-      #- name: Test C# project
-      #  run: dotnet test --no-build --verbosity normal
-
-      - name: Move Vue.js dist to C# project
-        run: mv ja-learner/dist_vue/dist ./bin/Release/net6.0-windows/
-
-      - name: Create extra_prompts folder
-        run: mkdir ./bin/Release/net6.0-windows/extra_prompts
-
-      - name: Create win client archive
+      - name: Package and check required files
         run: |
-          ren ".\bin\Release\net6.0-windows" "ja-learner"
-          Compress-Archive -Path ./bin/Release/ja-learner -DestinationPath client-win-x64.zip
+          $app = 'staging/ja-learner'
+          Copy-Item src/Webview/dist "$app/dist" -Recurse
+          New-Item -ItemType Directory -Force "$app/extra_prompts"
+          foreach ($file in 'ja-learner.exe', 'appsettings.json', 'dic/sys.dic', 'dist/index.html') {
+            if (!(Test-Path "$app/$file" -PathType Leaf)) { throw "Missing $file" }
+          }
+          Compress-Archive -Path $app -DestinationPath ja-learner-win-x64.zip
 
-      - name: Get current date
-        id: date
-        run: echo "::set-output name=date::$(date +'%Y年%m月%d日%H%M%S')"
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: release-${{ steps.date.outputs.date }}
-          release_name: Release ${{ steps.date.outputs.date }}
-          draft: false
-          prerelease: false
+          name: windows-client
+          path: ja-learner-win-x64.zip
+          if-no-files-found: error
+          retention-days: 3
 
-      - name: Upload Client win7-x64 Asset
-        id: upload-release-client-win-asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v5
         with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./client-win-x64.zip
-          asset_name: ja-learner.zip
-          asset_content_type: application/zip
+          name: windows-client
+
+      - name: Generate checksum
+        run: sha256sum ja-learner-win-x64.zip > SHA256SUMS.txt
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: ja-learner-win-x64.zip
+          create-storage-record: false
+
+      - name: Create unpublished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "draft-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            ja-learner-win-x64.zip SHA256SUMS.txt \
+            --draft --target "$GITHUB_SHA" --title "Ja Learner" \
+            --generate-notes --notes "Build commit: $GITHUB_SHA"
