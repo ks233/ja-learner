@@ -111,42 +111,30 @@ Deepseek：
 
 ![immersive](README/immersive.gif)
 
-### 添加 Anki 卡片（测试功能，默认关闭）
+### （施工中）自定义指令脚本
 
-Anki 是一款经典的记忆卡片软件，它的设计理念影响了很多背单词软件。如果你不了解 Anki，可以看这个[简短的介绍视频](https://www.bilibili.com/video/BV1hz4y1U7H3/)。
+例如编写一个脚本叫 `search.bat` 放到 `/tools` 文件夹中：
 
-在 `appsettings.json` 中，与 Anki 有关的字段有以下这些：
-
-```js
-"AnkiEnabled": true,
-"Anki": {
-    "AnkiConnectUrl": "http://127.0.0.1:8765", // AnkiConnect 默认端口
-    "Deck": "test",            // 添加卡片的目标牌组
-    "Model": "ja-learner",        // 卡片的模板名
-    "FieldNames":{            // 模板中的字段
-        "Word": "单词",            // 存储单词的字段名
-        "Example": "例句",        // 存储例句的字段名
-        "Explain": "解释"        // 存储解释的字段名
-    }
-}
+```cmd
+@echo off
+start "" "https://www.google.com/search?q=%~1"
 ```
 
-使用 Anki 的准备工作如下：
+然后添加自定义指令
 
-- `AnkiEnabled` 默认为 false，改为 true 以显示与 Anki 有关的界面。
-- 安装 Anki，为了使软件能连接 Anki，安装 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) 插件，插件默认端口是 8765。
-- 准备一个牌组，新建牌组或者使用现有的牌组都行。
-- 在 Anki 中创建新的卡牌模板
-  - 用三个字段分别存放单词、例句、解释。
-  - 编辑卡牌模板的显示方式，比如把单词和例句显示在正面，解释显示在背面
-- 将 `Deck` 以及下面的几项修改为对应的牌组名称、模板名称、字段名称。
-  - 注意核对牌组与字段名称，如果牌组/模板/字段不存在，或者名称不一致，将无法添加卡片。
+```
+search {word}
+```
 
-完成配置后只要在词典页面点击“添加到Anki”，就可以一键将当前文本例句、MOJi 单词和解释创建为新卡片，添加到卡组中。
+就能打开默认浏览器，通过谷歌查词了。
 
-自动导入的单词卡片如图所示：
+类似地，假如实现了一个与 anki 对接的脚本，就可以添加自定义指令：
 
-![anki](README/anki.png)
+```
+add-to-anki {word} {description}
+```
+
+创建生词卡了。
 
 ## 使用建议
 
@@ -162,8 +150,6 @@ Anki 是一款经典的记忆卡片软件，它的设计理念影响了很多背
 
 开坑的想法主要来源于 [YUKI 翻译器](https://github.com/project-yuki/YUKI) 和 [Translation-Aggregator](https://github.com/Translation-Aggregator/Translation-Aggregator)，前者支持了丰富的翻译接口，内置了文本提取功能，但使用起来比较复杂，且缺少快速查词的功能；后者虽然可以鼠标悬停查词，但只有日英词典、界面比较古老，而且翻译接口几乎炸完了，于是我决定搓一个更简单、更符合自己需求的工具。
 
-v0.4 更新了添加 Anki 卡片的功能，想法来源于 [2DIPW/novel2anki](https://github.com/2DIPW/novel2anki) 和 [Yomichan](https://foosoft.net/projects/yomichan/)。novel2anki 可以用视觉小说解包文件生成精美的带例句、语音的 Anki 卡片，Yomichan 作为经典好用的日语学习工具也能与 Anki 联动快速添加卡片。为了适应自己的工作流，我在本项目中加入了类似的 Anki 功能。Yomichan 作者开发的 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) 插件使此功能得以实现，感恩大佬。
-
 使用的第三方工具与参考资料：
 
 * 形态分析：[taku910/mecab](https://github.com/taku910/mecab) 的 .Net 移植版本 [kekyo/MeCab.DotNet](https://github.com/kekyo/MeCab.DotNet)
@@ -171,36 +157,10 @@ v0.4 更新了添加 Anki 卡片的功能，想法来源于 [2DIPW/novel2anki](h
 * [前端页面](https://github.com/ks233/ja-learner-webview)：[WebView2 控件](https://www.nuget.org/packages/Microsoft.Web.WebView2)，Vite + Vue
 * 单词搜索：[MOJi 辞書](https://www.mojidict.com/)
 * 谷歌翻译：参考了 [FilipePS/Traduzir-paginas-web](https://github.com/FilipePS/Traduzir-paginas-web) 的 API 调用方式
-* Anki：[AnkiConnect](https://ankiweb.net/shared/info/2055492159)
 * 其它参考资源：[taishi-i/awesome-japanese-nlp-resources](https://github.com/taishi-i/awesome-japanese-nlp-resources)
 
-## 作者的其它项目
+## 项目声明
 
-两个开箱即用的网页小工具，都直接部署在 github.io 上，有兴趣的也可以试试看。
+感谢历史[贡献者](https://github.com/ks233/ja-learner/graphs/contributors?all=1)以及所有用户对本项目的支持。
 
-- [ks233/video-annotator: ▶️ 纯前端实现，轻便实用的本地视频笔记 / 游戏录像复盘 / 影视音乐分析工具](https://github.com/ks233/video-annotator)
-- [ks233/color-study-tool: 一个巨简陋的网页端色彩收集器，用于研究色彩组合的 HSV 规律。](https://github.com/ks233/color-study-tool)
-
-## 贡献者
-
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-
-<!-- prettier-ignore-start -->
-
-<!-- markdownlint-disable -->
-
-<table>
-  <tbody>
-    <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://ks233.github.io/"><img src="https://avatars.githubusercontent.com/u/38981529?v=4?s=100" width="100px;" alt="ks233"/><br /><sub><b>ks233</b></sub></a><br /><a href="#code-ks233" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/shaka0919"><img src="https://avatars.githubusercontent.com/u/17539962?v=4?s=100" width="100px;" alt="Harvey Wang"/><br /><sub><b>Harvey Wang</b></sub></a><br /><a href="#code-shaka0919" title="Code">💻</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="http://lgbt.sh"><img src="https://avatars.githubusercontent.com/u/38471793?v=4?s=100" width="100px;" alt="Mikka"/><br /><sub><b>Mikka</b></sub></a><br /><a href="#infra-cvyl" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a></td>
-    </tr>
-  </tbody>
-</table>
-
-<!-- markdownlint-restore -->
-
-<!-- prettier-ignore-end -->
-
-<!-- ALL-CONTRIBUTORS-LIST:END -->
+本项目为作者学日语自用工具，因为作者是懒狗，且为了适应自己的编程习惯，本项目从 2026.12 起不接受任何 PR，也不保证功能请求会被采纳。

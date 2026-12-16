@@ -1,12 +1,7 @@
 name: .NET x64 Build, Test, Upload
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  workflow-dispatch: 
 
 jobs:
   build:
