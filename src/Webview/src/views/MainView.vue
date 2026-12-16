@@ -120,12 +120,14 @@ function postMessage(message) {
 }
 
 function runGoogleTrans(text) {
+    console.log("runGoogleTrans")
     googleTranslation(text, res => {
         translationText.value = res
     }, "zh-CN")
 }
 
 function runGoogleTransV2(text) {
+    console.log("runGoogleTransV2")
     googleTransV2(text, res => {
         translationText.value = res
     }, "zh-CN")

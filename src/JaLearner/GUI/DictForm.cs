@@ -72,23 +72,11 @@ namespace ja_learner
             translationPanel.UpdateText(text);
         }
 
+        // 来自 webview 的消息
         async private void webView_WebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
             string message = e.TryGetWebMessageAsString();
-            if (message == "ANKI_INIT")
-            {
-                if (Program.APP_SETTING.AnkiEnabled)
-                {
-                    await webView.ExecuteScriptAsync($"setAnkiEnabled(true)");
-                    AnkiOptions o = Program.APP_SETTING.Anki;
-                    await webView.ExecuteScriptAsync($"setAnkiConfig('{o.Deck}','{o.Model}','{o.FieldNames.Word}','{o.FieldNames.Example}','{o.FieldNames.Explain}')");
-                }
-                else
-                {
-                    await webView.ExecuteScriptAsync($"setAnkiEnabled(false)");
-                }
-                return;
-            }
+            // 处理消息...
         }
     }
 }

@@ -32,7 +32,7 @@
             tabControl1 = new TabControl();
             tabPageDict = new TabPage();
             tabPageGpt = new TabPage();
-            translationPanel = new GUI.TranslationPanel();
+            translationPanel = new ja_learner.GUI.ExplainPanel();
             ((System.ComponentModel.ISupportInitialize)webView).BeginInit();
             tabControl1.SuspendLayout();
             tabPageDict.SuspendLayout();
@@ -117,6 +117,6 @@
         private TabControl tabControl1;
         private TabPage tabPageDict;
         private TabPage tabPageGpt;
-        private GUI.TranslationPanel translationPanel;
+        private GUI.ExplainPanel translationPanel;
     }
 }

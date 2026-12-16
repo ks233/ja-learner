@@ -72,7 +72,6 @@ namespace ja_learner
         {
             // 初始化 webview
             await InitializeWebView();
-            GptCaller.Initialize();
 #if DEBUG
             webView.Source = new Uri("http://localhost:5173/"); // dev
             Text += " - Debug -";
@@ -91,13 +90,18 @@ namespace ja_learner
             UpdateExtraPromptCombobox();
 
             // 初始化 MainForm
-            if (Program.APP_SETTING.HttpProxy != string.Empty)
+            if (Program.settings.HttpProxy != string.Empty)
             {
                 checkBoxUseProxy.Enabled = true;
-                checkBoxUseProxy.Text = $"HTTP代理：{Program.APP_SETTING.HttpProxy}";
+                checkBoxUseProxy.Text = $"HTTP代理：{Program.settings.HttpProxy}";
             }
             comboBoxTranslator.SelectedIndex = 0;
             defaultMinSize = MinimumSize;
+
+            foreach (var model in Program.settings.GPT.Models)
+            {
+                comboBoxTranslator.Items.Add(model.Alias);
+            }
         }
 
         private void CoreWebView2_NewWindowRequested(object sender, CoreWebView2NewWindowRequestedEventArgs e)
@@ -311,26 +315,28 @@ namespace ja_learner
 
         async private Task TranslateSentence()
         {
-            if (comboBoxTranslator.Text == "ChatGPT")
-            {
-                ClearTranslationText();
-                GptCaller.CreateTranslateConversation(sentence, AppendTranslationText);
-            }
-            else if (comboBoxTranslator.Text == "谷歌生草机")
-            {
-                // 这个接口效果真的好烂。。。用来翻译片假名还可以，翻译句子真就生草机
-                await webView.ExecuteScriptAsync($"runGoogleTrans(\"{sentence.Replace("\r\n", "")}\")");
-            }
-            else if (comboBoxTranslator.Text == "谷歌翻译")
+            if (comboBoxTranslator.SelectedIndex == 0)
             {
                 // 效果与网页版一致的API，不知道能用多久
                 await webView.ExecuteScriptAsync($"runGoogleTransV2(\"{sentence.Replace("\r\n", "")}\")");
             }
+            else if (comboBoxTranslator.SelectedIndex == 1)
+            {
+                // 这个接口效果真的好烂。。。用来翻译片假名还可以，翻译句子真就生草机
+                await webView.ExecuteScriptAsync($"runGoogleTrans(\"{sentence.Replace("\r\n", "")}\")");
+            }
+            else
+            {
+                ClearTranslationText();
+                var prompt = Program.settings.GPT.TranslatePrompt;
+                var model = Program.settings.GPT.Models[comboBoxTranslator.SelectedIndex - 2];
+                _ = GptCaller.Chat(model, prompt, sentence, AppendTranslationText);
+            }
         }
 
-        async private void buttonTranslate_Click(object sender, EventArgs e)
+        private void buttonTranslate_Click(object sender, EventArgs e)
         {
-            await TranslateSentence();
+            _ = TranslateSentence();
         }
 
         private void checkBoxTopmost_CheckedChanged(object sender, EventArgs e)
@@ -340,13 +346,13 @@ namespace ja_learner
 
         private void buttonUpdateExtraPrompt_Click(object sender, EventArgs e)
         {
-            UserConfig.UpdateExtraPrompt();
-            MessageBox.Show($"已重新读取文件{UserConfig.ExtraPromptFilename}:\n" + UserConfig.ExtraPrompt);
+            RuntimeConfig.UpdateExtraPrompt();
+            MessageBox.Show($"已重新读取文件{RuntimeConfig.ExtraPromptFilename}:\n" + RuntimeConfig.ExtraPrompt);
         }
 
         private void checkBoxUseExtraPrompt_CheckedChanged(object sender, EventArgs e)
         {
-            UserConfig.useExtraPrompt = checkBoxUseExtraPrompt.Checked;
+            RuntimeConfig.useExtraPrompt = checkBoxUseExtraPrompt.Checked;
         }
 
         private void comboBoxExtraPrompts_SelectedIndexChanged(object sender, EventArgs e)
@@ -355,14 +361,14 @@ namespace ja_learner
             {
                 checkBoxUseExtraPrompt.Enabled = true;
             }
-            UserConfig.ExtraPromptFilename = comboBoxExtraPrompts.Text;
+            RuntimeConfig.ExtraPromptFilename = comboBoxExtraPrompts.Text;
         }
 
         private void UpdateExtraPromptCombobox()
         {
             string text = comboBoxExtraPrompts.Text;
             comboBoxExtraPrompts.Items.Clear();
-            string[] extra_prompt_files = UserConfig.GetExtraPromptFiles();
+            string[] extra_prompt_files = RuntimeConfig.GetExtraPromptFiles();
             foreach (string filename in extra_prompt_files)
             {
                 comboBoxExtraPrompts.Items.Add(filename);
@@ -434,8 +440,7 @@ namespace ja_learner
 
         private void checkBoxUseProxy_CheckedChanged(object sender, EventArgs e)
         {
-            UserConfig.UseProxy = checkBoxUseProxy.Checked;
-            GptCaller.SetProxy(UserConfig.UseProxy);
+            RuntimeConfig.UseProxy = checkBoxUseProxy.Checked;
         }
 
         private void buttonDebug_Click(object sender, EventArgs e)

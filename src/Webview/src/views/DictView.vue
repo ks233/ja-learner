@@ -12,14 +12,8 @@
                 <a :href="'https://www.weblio.jp/content/' + searchText" target="_blank">Weblio</a>
                 <span> / </span>
                 <a :href="'https://dic.nicovideo.jp/a/' + searchText" target="_blank">ニコニコ</a>
-
-                <template v-if="ankiEnabled">
-                    <span> / </span>
-                    <a @click="ankiAddNote(searchText, currentText, '')" href="#" style="color:orangered">添加到Anki</a>
-                </template>
             </div>
 
-            <div v-if="ankiEnabled && ankiStatus != ''">{{ ankiStatus }}</div>
             <div v-for="item in searchResult">
                 <hr>
                 <h2 style="font-size: 1.7em; margin-bottom: 10px; margin-top: 2px;">{{ item.title }}</h2>
@@ -33,9 +27,6 @@
                     </ol>
                 </span>
                 <div style="margin-top: 8px;">
-
-
-
                     <!-- <a @click="fetchMojiDetail(item.targetId)" href="#" style="color:orangered">debug</a>
                     <br> -->
                     <a :href="'https://www.mojidict.com/details/' + item.targetId" target="_blank">MOJi</a>
@@ -49,23 +40,9 @@
                     <a :href="'https://www.weblio.jp/content/' + item.title.split(' |')[0]" target="_blank">Weblio</a>
                     <span> / </span>
                     <a :href="'https://dic.nicovideo.jp/a/' + item.title.split(' |')[0]" target="_blank">ニコニコ</a>
-                    <template v-if="ankiEnabled">
-                        <span> / </span>
-                        <a @click="ankiAddNote(item.title, currentText, itemExplain(item))" href="#"
-                            style="color:orangered">添加到Anki</a>
-                    </template>
-
                 </div>
             </div>
         </div>
-        <template v-if="ankiEnabled">
-            <hr style="width: 100%;">
-            <div id="bottom">
-                添加Anki卡片时的例句：
-                <textarea type="text" id="current-text" v-model="currentText"></textarea>
-
-            </div>
-        </template>
 
     </div>
 </template>
@@ -81,15 +58,8 @@ const searchResult = ref([])
 const searchText = ref('')
 const currentText = ref('')
 
-const ankiEnabled = ref(false)
-window.setAnkiEnabled = function (enabled) {
-    ankiEnabled.value = enabled
-}
-
-const ankiStatus = ref('')
-
 onMounted(() => {
-    window.chrome.webview.postMessage("ANKI_INIT")
+    window.chrome.webview.postMessage("DICT_INIT")
 })
 
 const cahce_search = {}
@@ -224,100 +194,6 @@ async function fetchMojiDetail(obj_id) {
     // console.log(result)
     return result
 }
-
-async function invokeAnki(action, version, params = {}) {
-    try {
-        const response = await axios.post('ankiconnect', {
-            action,
-            version,
-            params,
-        });
-
-        if (Object.getOwnPropertyNames(response.data).length !== 2) {
-            throw 'response has an unexpected number of fields';
-        }
-        if (!response.data.hasOwnProperty('error')) {
-            throw 'response is missing required error field';
-        }
-        if (!response.data.hasOwnProperty('result')) {
-            throw 'response is missing required result field';
-        }
-        if (response.data.error) {
-            throw response.data.error;
-        }
-
-        return response.data.result;
-    } catch (error) {
-        throw error;
-    }
-}
-
-const ankiConfig = {
-    DeckName: "",
-    ModelName: "",
-    FieldNames: {
-        Word: "",
-        Example: "",
-        Explain: ""
-    }
-}
-
-function checkAnkiConfig() {
-    if (ankiConfig.DeckName == "") return false
-    if (ankiConfig.ModelName == "") return false
-    if (ankiConfig.FieldNames.Word == "") return false
-    if (ankiConfig.FieldNames.Example == "") return false
-    if (ankiConfig.FieldNames.Explain == "") return false
-    return true
-}
-window.setAnkiConfig = function (deck, model, word, example, explain) {
-    ankiConfig.DeckName = deck
-    ankiConfig.ModelName = model
-    ankiConfig.FieldNames.Word = word
-    ankiConfig.FieldNames.Example = example
-    ankiConfig.FieldNames.Explain = explain
-}
-
-async function ankiAddNote(word, example, explain) {
-    const params = {
-        "note": {
-            "deckName": ankiConfig.DeckName,
-            "modelName": ankiConfig.ModelName,
-
-            "fields": {
-                [ankiConfig.FieldNames.Word]: word,
-                [ankiConfig.FieldNames.Example]: example,
-                [ankiConfig.FieldNames.Explain]: explain
-            },
-            "options": {
-                "allowDuplicate": false,
-                "duplicateScope": "deck",
-                "duplicateScopeOptions": {
-                    "deckName": ankiConfig.Deck,
-                    "checkChildren": false,
-                    "checkAllModels": false
-                }
-            },
-        },
-    }
-    // console.log(params)
-    try {
-        const result = await invokeAnki('addNote', 6, params);
-        ankiStatus.value = "正在添加单词卡片。。。"
-        console.log(params)
-        ankiMessage('添加成功：' + result);
-    } catch (error) {
-        ankiMessage('添加失败：' + error);
-    }
-}
-
-function ankiMessage(msg) {
-    ankiStatus.value = msg
-    setTimeout(() => {
-        ankiStatus.value = ''
-    }, 3000)
-}
-
 </script>
 
 <style scoped>

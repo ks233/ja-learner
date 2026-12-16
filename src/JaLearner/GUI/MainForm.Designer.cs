@@ -259,7 +259,7 @@
             comboBoxTranslator.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             comboBoxTranslator.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxTranslator.FormattingEnabled = true;
-            comboBoxTranslator.Items.AddRange(new object[] { "谷歌翻译", "ChatGPT", "谷歌生草机" });
+            comboBoxTranslator.Items.AddRange(new object[] { "谷歌翻译", "谷歌生草机" });
             comboBoxTranslator.Location = new Point(398, 6);
             comboBoxTranslator.Name = "comboBoxTranslator";
             comboBoxTranslator.Size = new Size(86, 25);
@@ -368,7 +368,7 @@
         private CheckBox checkBoxDark;
         private Button btnInputText;
         private CheckBox checkBoxClipboardMode;
-        private GUI.TranslationPanel translationPanel;
+        private GUI.ExplainPanel translationPanel;
         private Button buttonTranslate;
         private CheckBox checkBoxAutoTranslate;
         private CheckBox checkBoxTopmost;

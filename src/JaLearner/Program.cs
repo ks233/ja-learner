@@ -1,13 +1,10 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
+using Tomlyn;
 
 namespace ja_learner
 {
     internal static class Program
     {
-        public static AppSettingOptions APP_SETTING;
+        public static AppSettings settings;
 
         /// <summary>
         ///  The main entry point for the application.
@@ -15,17 +12,8 @@ namespace ja_learner
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-
-            HostApplicationBuilder builder = Host.CreateApplicationBuilder();
-            builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
-            builder.Services.Configure<AppSettingOptions>(builder.Configuration.GetSection("AppSetting"));
-
-            var host = builder.Build();
-
-            APP_SETTING = host.Services.GetRequiredService<IOptions<AppSettingOptions>>().Value;
+            string toml = File.ReadAllText("appsettings.toml");
+            settings = TomlSerializer.Deserialize<AppSettings>(toml);
             Application.Run(new MainForm());
         }
     }

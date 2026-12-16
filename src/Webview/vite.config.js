@@ -31,12 +31,6 @@ export default defineConfig({
                 secure: false,
                 rewrite: (path) => path.replace(/^\/googletrans/, ''),
             },
-            '/ankiconnect': {
-                target: 'http://127.0.0.1:8765',
-                changeOrigin: true,
-                secure: false,
-                rewrite: (path) => path.replace(/^\/ankiconnect/, ''),
-            }, 
         },
     },
 })

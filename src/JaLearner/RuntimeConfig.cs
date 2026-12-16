@@ -1,6 +1,6 @@
 ﻿namespace ja_learner
 {
-    internal class UserConfig
+    internal class RuntimeConfig
     {
         public static bool useExtraPrompt = false;
         private static string extraPromptFilename = "";
@@ -24,7 +24,7 @@
 
         public static void UpdateExtraPrompt()
         {
-            var filePath = Path.Combine(Program.APP_SETTING.GPT.ExtraPromptDir, extraPromptFilename);
+            var filePath = Path.Combine(Program.settings.GPT.TranslateExtraPromptDir, extraPromptFilename);
             try
             {
                 ExtraPrompt = File.ReadAllText(filePath);
@@ -35,7 +35,7 @@
 
         public static string[] GetExtraPromptFiles()
         {
-            return Directory.CreateDirectory(Program.APP_SETTING.GPT.ExtraPromptDir) // 如果文件夹不存在，创建文件夹
+            return Directory.CreateDirectory(Program.settings.GPT.TranslateExtraPromptDir) // 如果文件夹不存在，创建文件夹
                     .GetFiles()
                     .Select(x => x.Name)
                     .ToArray(); 

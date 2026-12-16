@@ -19,12 +19,11 @@ namespace ja_learner
             proxyDict["/mojiapi"] = "https://api.mojidict.com";
             proxyDict["/googletrans_api"] = "https://translate.googleapis.com";
             proxyDict["/googletrans"] = "https://translate.googleapis.com/translate_a";
-            proxyDict["/ankiconnect"] = Program.APP_SETTING.Anki.AnkiConnectUrl;
             proxyDict["/goog_v2"] = "https://translate-pa.googleapis.com/v1/translateHtml";
             direct = HttpClient.DefaultProxy;
-            if(Program.APP_SETTING.HttpProxy != string.Empty)
+            if(Program.settings.HttpProxy != string.Empty)
             {
-                proxy = new WebProxy(Program.APP_SETTING.HttpProxy);
+                proxy = new WebProxy(Program.settings.HttpProxy);
             }
             else
             {
@@ -61,7 +60,7 @@ namespace ja_learner
 
         static int FindAvailablePort()
         {
-            int port = Program.APP_SETTING.Port;
+            int port = Program.settings.Port;
             while (IsPortInUse(port) && port < 65536)
             {
                 port++;
@@ -112,7 +111,7 @@ namespace ja_learner
             // 代理
             if (proxyName != null)
             {
-                HttpClient.DefaultProxy = UserConfig.UseProxy ? proxy : direct;
+                HttpClient.DefaultProxy = RuntimeConfig.UseProxy ? proxy : direct;
                 try
                 {
 

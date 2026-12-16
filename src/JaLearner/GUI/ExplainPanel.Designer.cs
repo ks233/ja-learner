@@ -1,6 +1,6 @@
 ﻿namespace ja_learner.GUI
 {
-    partial class TranslationPanel
+    partial class ExplainPanel
     {
         /// <summary> 
         /// 必需的设计器变量。
@@ -29,8 +29,11 @@
         private void InitializeComponent()
         {
             textBoxSentence = new TextBox();
-            webBrowserResult = new WebBrowser();
-            buttonInterpret = new Button();
+            buttonExplain = new Button();
+            panel1 = new Panel();
+            webView = new Microsoft.Web.WebView2.WinForms.WebView2();
+            panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)webView).BeginInit();
             SuspendLayout();
             // 
             // textBoxSentence
@@ -40,38 +43,52 @@
             textBoxSentence.Location = new Point(3, 3);
             textBoxSentence.Multiline = true;
             textBoxSentence.Name = "textBoxSentence";
-            textBoxSentence.Size = new Size(545, 76);
+            textBoxSentence.Size = new Size(419, 76);
             textBoxSentence.TabIndex = 0;
             // 
-            // webBrowserResult
+            // buttonExplain
             // 
-            webBrowserResult.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            webBrowserResult.Location = new Point(3, 114);
-            webBrowserResult.Name = "webBrowserResult";
-            webBrowserResult.Size = new Size(545, 153);
-            webBrowserResult.TabIndex = 2;
-            webBrowserResult.DocumentText = getHtmlTemplate();
+            buttonExplain.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            buttonExplain.Location = new Point(3, 85);
+            buttonExplain.Name = "buttonExplain";
+            buttonExplain.Size = new Size(419, 23);
+            buttonExplain.TabIndex = 3;
+            buttonExplain.Text = "分析";
+            buttonExplain.UseVisualStyleBackColor = true;
+            buttonExplain.Click += buttonExplain_Click;
             // 
-            // buttonInterpret
+            // panel1
             // 
-            buttonInterpret.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            buttonInterpret.Location = new Point(3, 85);
-            buttonInterpret.Name = "buttonInterpret";
-            buttonInterpret.Size = new Size(545, 23);
-            buttonInterpret.TabIndex = 3;
-            buttonInterpret.Text = "分析";
-            buttonInterpret.UseVisualStyleBackColor = true;
-            buttonInterpret.Click += buttonInterpret_Click;
+            panel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel1.Controls.Add(webView);
+            panel1.Location = new Point(3, 114);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(419, 135);
+            panel1.TabIndex = 4;
             // 
-            // TranslationPanel
+            // webView
+            // 
+            webView.AllowExternalDrop = true;
+            webView.CreationProperties = null;
+            webView.DefaultBackgroundColor = Color.White;
+            webView.Dock = DockStyle.Fill;
+            webView.Location = new Point(0, 0);
+            webView.Name = "webView";
+            webView.Size = new Size(419, 135);
+            webView.TabIndex = 2;
+            webView.ZoomFactor = 1D;
+            // 
+            // ExplainPanel
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(buttonInterpret);
-            Controls.Add(webBrowserResult);
+            Controls.Add(panel1);
+            Controls.Add(buttonExplain);
             Controls.Add(textBoxSentence);
-            Name = "TranslationPanel";
-            Size = new Size(551, 270);
+            Name = "ExplainPanel";
+            Size = new Size(425, 252);
+            panel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)webView).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -106,7 +123,8 @@
         }
 
         private TextBox textBoxSentence;
-        private WebBrowser webBrowserResult;
-        private Button buttonInterpret;
+        private Button buttonExplain;
+        private Panel panel1;
+        private Microsoft.Web.WebView2.WinForms.WebView2 webView;
     }
 }
