@@ -11,7 +11,7 @@
 #else
             webView.Source = new Uri($"http://localhost:{HttpServer.Port}/md"); // build
 #endif
-            if (Program.settings.GPT.Models == null || Program.settings.GPT.Models.Count == 0)
+            if (Program.Settings.GPT.Models == null || Program.Settings.GPT.Models.Count == 0)
             {
                 buttonExplain.Enabled = false;
             }
@@ -26,7 +26,7 @@
         { 
             var markdownContent = "";
             webView.SendMessage("md.set", string.Empty); // 清空
-            _ = GptCaller.Chat(Program.settings.GPT.Models[0], Program.settings.GPT.ExplainPrompt, textBoxSentence.Text, res =>
+            _ = GptCaller.Chat(Program.Settings.GPT.Models[0], Program.Settings.GPT.ExplainPrompt, textBoxSentence.Text, res =>
             {
                 markdownContent += res;
                 webView.SendMessage("md.append", res); // 增量

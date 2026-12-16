@@ -68,38 +68,27 @@
 
 #### 使用 GPT（需要 API Key）
 
-在 `appsettings.json` 中配置 GPT 相关字段：
-
-```js
-"GPT": {
-    "ApiKey": "sk-xxx",
-    "ApiUrl": "https://api.openai.com/v1", // 实际调用为 https://api.openai.com/v1/chat/completions
-    "Model": "gpt-4o-mini", // 兼容 OpenAI API 的模型
-    "ExtraPromptDir": "extra_prompts", // 额外的 Prompt，比如指定某些角色名字怎么翻译
-    "TranslatePrompt": "...", // 翻译 Prompt
-    "ExplainPrompt": "..." // 分析 Prompt
-}
-```
-
 除了 ChatGPT，也支持其它兼容 OpenAI API 的模型，比如 Ollama、Deepseek 等。
 
-Ollama：
+在 `appsettings.toml` 中配置 GPT 相关字段：
 
-```js
-    "ApiKey": "whatever",
-    "ApiUrl": "http://localhost:11434/v1",
-    "Model": "qwen2.5:3b",
+```toml
+# Deepseek
+[[GPT.Models]]
+Alias = "Deepseek"
+ApiKey = "sk-xxx"
+ApiUrl = "https://api.deepseek.com/v1"
+ModelName = "deepseek-flash"
+
+# Ollama 本地模型
+[[GPT.Models]]
+Alias = "Qwen3"
+ApiKey = "随便填，不为空就行"
+ApiUrl = "http://localhost:11434/v1"
+ModelName = "qwen3.5:4b"
 ```
 
-Deepseek：
-
-```js
-    "ApiKey": "sk-xxx",
-    "ApiUrl": "https://api.deepseek.com/v1", 
-    "Model": "deepseek-chat",
-```
-
-如果对默认的 Prompt 不满意也可以自行更改，配置好 ApiKey 就可以使用 AI 翻译和解说文本了。
+可以配置多个模型。翻译和解释句子的系统 Prompt、解释使用的模型都可以在配置文件中自行修改。完成配置后就可以翻译和解释文本了。
 
 ![gpt](README/gpt.gif)
 
@@ -111,30 +100,52 @@ Deepseek：
 
 ![immersive](README/immersive.gif)
 
-### （施工中）自定义指令脚本
+### 自定义脚本
 
-例如编写一个脚本叫 `search.bat` 放到 `/tools` 文件夹中：
+在 `/extensions` 中创建批处理脚本，实现打开网页搜索、收集到 Anki 单词本等功能。
 
-```cmd
+可用环境变量：
+
+- `JA_WORD`：单词
+- `JA_EXPLAIN`：词典解释
+- `JA_SENTENCE`：当前句子
+
+比如 `/extension/open-in-notepad.bat` 可以将单词、词典解释、例句合在一起用记事本打开：
+
+```bat
 @echo off
-start "" "https://www.google.com/search?q=%~1"
+setlocal EnableDelayedExpansion
+
+(
+    echo(!JA_WORD!
+    echo ========
+    echo(!JA_EXPLAIN!
+    echo ========
+    echo(!JA_SENTENCE!
+) > "%TEMP%\a.txt"
+
+notepad "%TEMP%\a.txt"
 ```
 
-然后添加自定义指令
+像这样配置 `appsettings.toml`：
 
-```
-search {word}
-```
+```toml
+[[Extensions]]
+Name = "Google"
+Command = "google.bat"
 
-就能打开默认浏览器，通过谷歌查词了。
-
-类似地，假如实现了一个与 anki 对接的脚本，就可以添加自定义指令：
-
-```
-add-to-anki {word} {description}
+[[Extensions]]
+Name = "记事本"
+Command = "open-in-notepad.bat"
 ```
 
-创建生词卡了。
+就可以在词典界面找到对应的脚本按钮。
+
+另外，在主窗口中，中键点击单词会触发配置中的第一个脚本。
+
+你可以让 AI 编写任何你需要的脚本，将查词整合到自己的工作流中。
+
+（注意脚本的安全性）
 
 ## 使用建议
 

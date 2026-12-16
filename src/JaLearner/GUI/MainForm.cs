@@ -1,6 +1,7 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using System.Diagnostics;
 using Microsoft.VisualBasic;
+using System.Text.Json;
 
 namespace ja_learner
 {
@@ -13,7 +14,7 @@ namespace ja_learner
         TextAnalyzer textAnalyzer = new TextAnalyzer();
         private string sentence = "";
         private bool immersiveMode = false;
-        public bool ImmersiveMode
+        private bool ImmersiveMode
         {
             get { return immersiveMode; }
             set
@@ -37,7 +38,7 @@ namespace ja_learner
                 immersiveMode = value;
             }
         }
-        public string Sentence
+        private string Sentence
         {
             get { return sentence; }
             set
@@ -90,15 +91,15 @@ namespace ja_learner
             UpdateExtraPromptCombobox();
 
             // 初始化 MainForm
-            if (Program.settings.HttpProxy != string.Empty)
+            if (Program.Settings.HttpProxy != string.Empty)
             {
                 checkBoxUseProxy.Enabled = true;
-                checkBoxUseProxy.Text = $"HTTP代理：{Program.settings.HttpProxy}";
+                checkBoxUseProxy.Text = $"HTTP代理：{Program.Settings.HttpProxy}";
             }
             comboBoxTranslator.SelectedIndex = 0;
             defaultMinSize = MinimumSize;
 
-            foreach (var model in Program.settings.GPT.Models)
+            foreach (var model in Program.Settings.GPT.Models)
             {
                 comboBoxTranslator.Items.Add(model.Alias);
             }
@@ -111,16 +112,21 @@ namespace ja_learner
             // 使用默认浏览器打开链接
             Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true });
         }
-        private void CoreWebView2_WebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+        private async void CoreWebView2_WebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
             string message = e.TryGetWebMessageAsString();
+            if (message == "INIT")
+            {
+                webView.SendMessage("katakana.setUseAI", Program.Settings.Katakana.UseAI ? "true" : "false");
+                return;
+            }
             // 来自webview的特殊按键事件处理
             if (message == "DBLCLICK")
             {
                 ImmersiveMode = !ImmersiveMode;
                 return;
             }
-            else if (message == "MOUSEDOWN")
+            if (message == "MOUSEDOWN")
             {
                 // if (ImmersiveMode)
                 {
@@ -128,6 +134,40 @@ namespace ja_learner
                 }
                 return;
             }
+            if (message.StartsWith("[CMD]"))
+            {
+                var extensions = Program.Settings.Extensions;
+                if (extensions != null && extensions.Count > 0)
+                {
+                    var word = message.Substring(5).Trim();
+                    var cmd = extensions[0].Command;
+                    _ = CommandRunner.RunBatch(cmd, word, sentence, string.Empty);
+                }
+                return;
+            }
+            if (message.StartsWith("[KATAKANA_GPT]"))
+            {
+                if (!Program.Settings.Katakana.UseAI) return;
+                var word = message.Substring("[KATAKANA_GPT]".Length).Trim();
+                Debug.WriteLine($"处理片假名：{word}");
+                try
+                {
+                    var modelAlias = Program.Settings.Katakana.ModelAlias;
+                    var prompt = $"{Program.Settings.Katakana.Prompt}";
+                    var model = Program.Settings.GPT.Models.First(m => m.Alias == modelAlias);
+
+                    var res = await Task.Run(() =>
+                        GptCaller.Chat(model, prompt, $"完整句子：{Sentence}\n单词：{word}")
+                    );
+                    webView.SendMessage("katakana.updateWord", JsonSerializer.Serialize<string[]>([word, res]));
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex.ToString());
+                }
+                return;
+            }
+
             dictForm.SearchText(message);
             dictForm.ShowAndFocus();
             Focus();
@@ -205,7 +245,7 @@ namespace ja_learner
 
         private bool windowAttach = false;
 
-        public bool WindowAttach
+        private bool WindowAttach
         {
             get
             {
@@ -221,8 +261,8 @@ namespace ja_learner
 
         private void checkBoxClipboardMode_CheckedChanged(object sender, EventArgs e)
         {
-            ClipBoardMode = checkBoxClipboardMode.Checked;
-            if (ClipBoardMode)
+            ClipboardMode = checkBoxClipboardMode.Checked;
+            if (ClipboardMode)
             {
                 Sentence = Clipboard.GetText(TextDataFormat.UnicodeText).Trim().Replace("　", "");
             }
@@ -235,7 +275,7 @@ namespace ja_learner
                 Sentence = newSentence;
             }
         }
-        public bool ClipBoardMode
+        private bool ClipboardMode
         {
             get
             {
@@ -328,8 +368,8 @@ namespace ja_learner
             else
             {
                 ClearTranslationText();
-                var prompt = Program.settings.GPT.TranslatePrompt;
-                var model = Program.settings.GPT.Models[comboBoxTranslator.SelectedIndex - 2];
+                var prompt = Program.Settings.GPT.TranslatePrompt;
+                var model = Program.Settings.GPT.Models[comboBoxTranslator.SelectedIndex - 2];
                 _ = GptCaller.Chat(model, prompt, sentence, AppendTranslationText);
             }
         }

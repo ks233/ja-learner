@@ -5,6 +5,7 @@
         public static bool useExtraPrompt = false;
         private static string extraPromptFilename = "";
         public static bool UseProxy = false;
+        const string EXTRA_PROMPT_DIR = "extra_prompts";
         public static string ExtraPromptFilename
         {
             get
@@ -24,7 +25,7 @@
 
         public static void UpdateExtraPrompt()
         {
-            var filePath = Path.Combine(Program.settings.GPT.TranslateExtraPromptDir, extraPromptFilename);
+            var filePath = Path.Combine(EXTRA_PROMPT_DIR, extraPromptFilename);
             try
             {
                 ExtraPrompt = File.ReadAllText(filePath);
@@ -35,7 +36,7 @@
 
         public static string[] GetExtraPromptFiles()
         {
-            return Directory.CreateDirectory(Program.settings.GPT.TranslateExtraPromptDir) // 如果文件夹不存在，创建文件夹
+            return Directory.CreateDirectory(EXTRA_PROMPT_DIR) // 如果文件夹不存在，创建文件夹
                     .GetFiles()
                     .Select(x => x.Name)
                     .ToArray(); 

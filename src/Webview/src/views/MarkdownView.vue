@@ -40,5 +40,27 @@ onMounted(() => {
     flex: 1;
     text-align: left;
     padding: 4px;
+    overflow: auto;
+    min-width: 0;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #909090;
 }
 </style>

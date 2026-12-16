@@ -1,18 +1,17 @@
-﻿using OpenAI;
+using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Net;
+using System.Text;
 
 namespace ja_learner
 {
     internal class GptCaller
     {
-        public static async Task Chat(GPTModel model, string systemPrompt, string userPrompt, Action<string> streamCallback)
+        public static async Task<string> Chat(GPTModel model, string systemPrompt, string userPrompt, Action<string> streamCallback = null)
         {
-
             OpenAIClientOptions opt = new OpenAIClientOptions() { Endpoint = new Uri(model.ApiUrl) };
-
             if (RuntimeConfig.UseProxy)
             {
                 var httpClient = new HttpClient(new HttpClientHandler
@@ -37,15 +36,24 @@ namespace ja_learner
             List<ChatMessage> messages = new List<ChatMessage>();
             messages.Add(new SystemChatMessage(systemPrompt));
             messages.Add(new UserChatMessage(userPrompt));
+            ChatCompletionOptions completionOption = new();
 
+            // 关闭 ollama 的思考
+#pragma warning disable OPENAI001
+            completionOption.ReasoningEffortLevel = new ChatReasoningEffortLevel("none");
+#pragma warning restore OPENAI001
+
+            StringBuilder sb = new StringBuilder();
             try
             {
-                var completionUpdates = chatClient.CompleteChatStreamingAsync(messages);
+
+                var completionUpdates = chatClient.CompleteChatStreamingAsync(messages, completionOption);
                 await foreach (var completionUpdate in completionUpdates)
                 {
                     if (completionUpdate.ContentUpdate.Count > 0)
                     {
-                        streamCallback(completionUpdate.ContentUpdate[0].Text);
+                        streamCallback?.Invoke(completionUpdate.ContentUpdate[0].Text);
+                        sb.Append(completionUpdate.ContentUpdate[0].Text);
                     }
                 }
             }
@@ -53,6 +61,7 @@ namespace ja_learner
             {
                 MessageBox.Show(ex.Message);
             }
+            return sb.ToString();
         }
     }
 

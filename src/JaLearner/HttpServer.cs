@@ -21,9 +21,9 @@ namespace ja_learner
             proxyDict["/googletrans"] = "https://translate.googleapis.com/translate_a";
             proxyDict["/goog_v2"] = "https://translate-pa.googleapis.com/v1/translateHtml";
             direct = HttpClient.DefaultProxy;
-            if(Program.settings.HttpProxy != string.Empty)
+            if(Program.Settings.HttpProxy != string.Empty)
             {
-                proxy = new WebProxy(Program.settings.HttpProxy);
+                proxy = new WebProxy(Program.Settings.HttpProxy);
             }
             else
             {
@@ -60,7 +60,7 @@ namespace ja_learner
 
         static int FindAvailablePort()
         {
-            int port = Program.settings.Port;
+            int port = Program.Settings.Port;
             while (IsPortInUse(port) && port < 65536)
             {
                 port++;

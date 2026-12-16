@@ -1,0 +1,49 @@
+# 本地服务
+Port = 24642
+HttpProxy = "http://127.0.0.1:7890"
+
+[GPT]
+
+TranslatePrompt = '''
+请将用户输入的日语翻译成自然的中文。
+保留原文语气，不要添加额外解释。
+'''
+
+ExplainModel = "Deepseek"
+ExplainPrompt = '''
+请分析下面日语句子的语法结构。
+
+1. 给出中文翻译
+2. 解释重点词汇
+3. 分析语法
+'''
+
+[[GPT.Models]]
+Alias = "Deepseek"
+ApiKey = "你的 API KEY"
+ApiUrl = "https://api.deepseek.com/v1"
+ModelName = "deepseek-flash"
+
+[[GPT.Models]]
+Alias = "Qwen3.5"
+ApiKey = "ollama" # 填啥都行，但不能为空
+ApiUrl = "http://localhost:11434/v1"
+ModelName = "qwen3.5:4b"
+
+# 片假名翻译的设置
+[Katakana]
+# 是否使用 AI，如果为 false，默认使用谷歌翻译
+UseAI = true
+ModelAlias = "Deepseek"
+Prompt = '''
+将片假名单词翻译为对应的外来语，如“ゲーム”对应“game”，“アルバイト”对应“Arbeit”。
+只输出外来语，如果不是外来语则输出中文翻译，不要有任何额外说明。
+'''
+
+[[Extensions]]
+Name = "Google"
+Command = "google.bat"
+
+[[Extensions]]
+Name = "记事本"
+Command = "open-in-notepad.bat"

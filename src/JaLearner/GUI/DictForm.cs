@@ -1,5 +1,6 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace ja_learner
 {
@@ -23,7 +24,34 @@ namespace ja_learner
             webView.CoreWebView2.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Light;
             // 处理打开新窗口（用默认浏览器打开）
             webView.CoreWebView2.NewWindowRequested += CoreWebView2_NewWindowRequested;
+
+            webView.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
         }
+
+        private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            string message = e.TryGetWebMessageAsString();
+            if (message == "INIT")
+            {
+                webView.SendMessage("init.extensions", JsonSerializer.Serialize(Program.Settings.Extensions.Select(ext => ext.Name).ToArray()));
+                return;
+            }
+            if (message.StartsWith("EXT"))
+            {
+                try
+                {
+                    var json = message.Substring(3);
+                    var m = JsonSerializer.Deserialize<CallExtensionMessage>(json);
+                    string cmd = Program.Settings.Extensions.First(ext => ext.Name == m.extName).Command;
+                    _ = CommandRunner.RunBatch(cmd, m.word, m.explain, m.sentence);
+                }
+                catch (Exception ex){
+                    MessageBox.Show(ex.ToString());
+                }
+                return;
+            }
+        }
+
         private void CoreWebView2_NewWindowRequested(object sender, CoreWebView2NewWindowRequestedEventArgs e)
         {
             e.Handled = true; // 防止WebView2打开新窗口
@@ -70,13 +98,6 @@ namespace ja_learner
         {
             await webView.ExecuteScriptAsync($"setCurrentText('{text}')");
             translationPanel.UpdateText(text);
-        }
-
-        // 来自 webview 的消息
-        async private void webView_WebMessageReceived(object sender, CoreWebView2WebMessageReceivedEventArgs e)
-        {
-            string message = e.TryGetWebMessageAsString();
-            // 处理消息...
         }
     }
 }

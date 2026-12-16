@@ -1,8 +1,7 @@
 <template>
-    <div id="root" @dblclick="postMessage('DBLCLICK')" @mousedown.ctrl="postMessage('MOUSEDOWN')">
+    <div id="root" @dblclick="postMessage('DBLCLICK')" @mousedown.ctrl="postMessage('MOUSEDOWN')" @click.right.prevent>
         <ruby v-for="item in data">
-            <a :href="'https://www.mojidict.com/SearchText/' + (item.basic == '*' ? item.surface : item.basic)"
-                target="_blank"
+            <a @mousedown.middle.prevent="postMessage('[CMD]' + (item.basic == '*' || item.basic == '' ? item.surface : item.basic))"
                 @click.exact.prevent="postMessage(item.basic == '*' || item.basic == '' ? item.surface : item.basic)"
                 @click.shift.prevent="postMessage('APPEND' + item.surface)"
                 :class="item.pos === '助詞' ? 'particle' : '' + item.pos === '名詞' ? 'noun' : ''" class="unselectable">{{
@@ -28,6 +27,8 @@ const translateKatakana = ref(false)
 const katakana_cache = {}
 const katakana_blacklist = ref(new Set())
 
+let katakana_useAI = false;
+
 onMounted(async () => {
     console.log('mounted');
     window.updateData = updateData
@@ -36,6 +37,20 @@ onMounted(async () => {
     window.runGoogleTrans = runGoogleTrans
     window.runGoogleTransV2 = runGoogleTransV2
     window.setTranslateKatakana = setTranslateKatakana
+
+    window.chrome.webview.addEventListener('message', event => {
+        const { type, text } = event.data
+
+        switch (type) {
+            case 'katakana.updateWord':
+                setKatakana(...JSON.parse(text))
+                break
+            case 'katakana.setUseAI':
+                katakana_useAI = text === "true";
+        }
+    })
+
+    postMessage("INIT")
 });
 
 function setTranslateKatakana(value) {
@@ -50,7 +65,9 @@ function setKatakanaBlacklist(item) {
         return
     }
     if (katakana_blacklist.value.has(item.surface)) {
+        delete katakana_cache[item.surface]
         katakana_blacklist.value.delete(item.surface)
+        item.english = ''
         if (translateKatakana.value === true) {
             itemKatakanaToEnglish(item)
         }
@@ -70,15 +87,30 @@ function itemKatakanaToEnglish(item) {
         if (katakana_blacklist.value.has(surface)) {
             console.log("blacklist")
         } else if (katakana_cache[surface] !== undefined) {
+            console.log("???")
             item.english = katakana_cache[surface]
         } else {
-            googleTransV2(surface, res => {
-                item.english = res
-                katakana_cache[surface] = res
-                return res
-            })
+            console.log("get translation", surface)
+            if (katakana_useAI) {
+                postMessage("[KATAKANA_GPT]" + surface)
+            } else {
+                googleTransV2(surface, res => {
+                    item.english = res
+                    katakana_cache[surface] = res
+                    return res
+                })
+            }
         }
     }
+}
+
+function setKatakana(word, english) {
+    data.value.forEach(item => {
+        if (item.surface === word) {
+            item.english = english
+            katakana_cache[word] = english
+        }
+    })
 }
 
 function onlyHasKatakana(text) {

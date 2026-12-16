@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
     <RootNamespace>ja_learner</RootNamespace>
+    <Version>0.4.2</Version>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -16,8 +17,8 @@
 
   <ItemGroup>
     <PackageReference Include="MeCab.DotNet" Version="1.2.0" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1774.30" />
-    <PackageReference Include="OpenAI" Version="2.1.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="OpenAI" Version="2.15.0" />
     <PackageReference Include="Tomlyn.Signed" Version="2.11.2" />
   </ItemGroup>
 
@@ -38,6 +39,18 @@
 
   <ItemGroup>
     <None Update="appsettings.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="appsettings_local.toml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="extensions\google.bat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="extensions\open-in-notepad.bat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="extensions\search.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="extra_prompts\extra_prompt.txt">

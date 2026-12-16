@@ -8,10 +8,18 @@
 
             <div style="margin-top: 10px;">
                 <a :href="'https://www.mojidict.com/searchText/' + searchText" target="_blank">MOJi</a>
-                <span> / </span>
+                <!-- <span> / </span>
                 <a :href="'https://www.weblio.jp/content/' + searchText" target="_blank">Weblio</a>
                 <span> / </span>
-                <a :href="'https://dic.nicovideo.jp/a/' + searchText" target="_blank">ニコニコ</a>
+                <a :href="'https://dic.nicovideo.jp/a/' + searchText" target="_blank">ニコニコ</a> -->
+
+                <span v-for="ext in extensions">
+                    <span> / </span>
+                    <a href=""
+                        @click.prevent="runExtension(ext, searchText, '', currentText)">
+                        {{ ext }}
+                    </a>
+                </span>
             </div>
 
             <div v-for="item in searchResult">
@@ -29,17 +37,25 @@
                 <div style="margin-top: 8px;">
                     <!-- <a @click="fetchMojiDetail(item.targetId)" href="#" style="color:orangered">debug</a>
                     <br> -->
-                    <a :href="'https://www.mojidict.com/details/' + item.targetId" target="_blank">MOJi</a>
-                    <span> / </span>
+                    <a :href="'https://www.mojidict.com/details/' + item.targetId" target="_blank">[MOJi]</a>
+                    <!-- <span> / </span> -->
                     <!-- 
                     item.title 格式长这样：
                     寿司 | すし ②①
                     split 之后：
                     寿司
                 -->
-                    <a :href="'https://www.weblio.jp/content/' + item.title.split(' |')[0]" target="_blank">Weblio</a>
+                    <!-- <a :href="'https://www.weblio.jp/content/' + item.title.split(' |')[0]" target="_blank">Weblio</a>
+
                     <span> / </span>
-                    <a :href="'https://dic.nicovideo.jp/a/' + item.title.split(' |')[0]" target="_blank">ニコニコ</a>
+                    <a :href="'https://dic.nicovideo.jp/a/' + item.title.split(' |')[0]" target="_blank">ニコニコ</a> -->
+                    <span v-for="ext in extensions">
+                        <span> / </span>
+                        <a href=""
+                            @click.prevent="runExtension(ext, item.title.split(' |')[0], itemExplain(item), currentText)">
+                            {{ ext }}
+                        </a>
+                    </span>
                 </div>
             </div>
         </div>
@@ -57,9 +73,19 @@ const app_id = 'E62VyFVLMiW7kvbtVq3p';
 const searchResult = ref([])
 const searchText = ref('')
 const currentText = ref('')
+const extensions = ref([])
 
 onMounted(() => {
-    window.chrome.webview.postMessage("DICT_INIT")
+    window.chrome.webview.addEventListener('message', event => {
+        const { type, text } = event.data
+
+        switch (type) {
+            case 'init.extensions':
+                extensions.value = JSON.parse(text)
+                break
+        }
+    })
+    window.chrome.webview.postMessage("INIT")
 })
 
 const cahce_search = {}
@@ -122,7 +148,9 @@ function setCurrentText(text) {
 window.searchText = search
 window.setCurrentText = setCurrentText
 
-
+function runExtension(extName, word, explain, sentence) {
+    window.chrome.webview.postMessage("EXT" + JSON.stringify({ extName: extName, word: word, explain: explain, sentence: sentence }))
+}
 
 function itemExplain(item) {
     if (item.detail) {
