@@ -19,12 +19,12 @@ namespace ja_learner
 
             FileSystemWatcher watcher = new FileSystemWatcher();
 
-            watcher.Path = Application.StartupPath;
-            watcher.Filter = tomlPath;
+            //watcher.Path = Application.StartupPath;
+            //watcher.Filter = tomlPath;
 
-            watcher.NotifyFilter = NotifyFilters.LastWrite;
-            watcher.Changed += OnConfigChanged;
-            watcher.EnableRaisingEvents = true;
+            //watcher.NotifyFilter = NotifyFilters.LastWrite;
+            //watcher.Changed += OnConfigChanged;
+            //watcher.EnableRaisingEvents = true;
 
             Application.Run(new MainForm());
         }

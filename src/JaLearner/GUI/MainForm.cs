@@ -383,12 +383,12 @@ namespace ja_learner
         {
             if (comboBoxTranslator.SelectedIndex == 0)
             {
-                // 效果与网页版一致的API，不知道能用多久
+                // 谷歌翻译
                 await webView.ExecuteScriptAsync($"runGoogleTransV2(\"{sentence.Replace("\r\n", "")}\")");
             }
             else if (comboBoxTranslator.SelectedIndex == 1)
             {
-                // 这个接口效果真的好烂。。。用来翻译片假名还可以，翻译句子真就生草机
+                // 谷歌翻译备用接口
                 await webView.ExecuteScriptAsync($"runGoogleTrans(\"{sentence.Replace("\r\n", "")}\")");
             }
             else

@@ -14,13 +14,13 @@ ExplainPrompt = '''
 请分析下面日语句子的语法结构。
 
 1. 给出中文翻译
-2. 解释重点词汇
+2. 总结重点词汇表，四列分别为：词汇、读音、词性、含义（如有外来语标明词源）
 3. 分析语法
 '''
 
 [[GPT.Models]]
 Alias = "Deepseek"
-ApiKey = "你的 API KEY"
+ApiKey = "YOUR_API_KEY"
 ApiUrl = "https://api.deepseek.com/v1"
 ModelName = "deepseek-flash"
 
@@ -31,13 +31,20 @@ ApiUrl = "http://localhost:11434/v1"
 ModelName = "qwen3.5:4b"
 
 # 片假名翻译的设置
-[Katakana]
+[Katakana] 
 # 是否使用 AI，如果为 false，默认使用谷歌翻译
-UseAI = true
+UseAI = false
 ModelAlias = "Deepseek"
 Prompt = '''
-将片假名单词翻译为对应的外来语，如“ゲーム”对应“game”，“アルバイト”对应“Arbeit”。
-只输出外来语，如果不是外来语则输出中文翻译，不要有任何额外说明。
+将片假名单词翻译为对应的外来语词源，比如：
+ゲーム = Game
+コンピュータ = Computer
+
+如果不是外来语则输出中文翻译，比如：
+バカ = 笨蛋
+ガチャガチャ = 咔嚓咔嚓
+
+只输出词源或中文，不要有任何额外说明。
 '''
 
 [[Extensions]]
