@@ -1,7 +1,19 @@
-# Vue 3 + Vite
+# ja-learner-webview
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## Debug
 
-## Recommended IDE Setup
+```
+npm run dev
+```
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+谷歌翻译和网络请求都走 vite 代理，而不是 C# 的 HttpServer。
+
+## 构建到 Release
+
+```
+npm run build
+```
+
+然后手动把 `/dist` 复制到隔壁 Release 目录。
+
+或者直接运行 `build-and-copy-to-release.bat`。
