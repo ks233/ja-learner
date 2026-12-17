@@ -1,6 +1,6 @@
 <template>
     <div id="root" @dblclick="postMessage('DBLCLICK')" @mousedown.ctrl="postMessage('MOUSEDOWN')" @click.right.prevent>
-        <ruby v-for="item in data" @mouseenter="hovered = { item, el: $event.currentTarget }" @mouseleave="hovered = null">
+        <ruby v-for="item in data" @mouseenter="showTooltip(item, $event.currentTarget)" @mouseleave="hideTooltip">
             <a @mousedown.middle.prevent="postMessage('[CMD]' + lookupWord(item))"
                 @click.exact.prevent="postMessage(lookupWord(item))"
                 @click.shift.prevent="postMessage('APPEND' + item.surface)"
@@ -11,7 +11,12 @@
                 {{ itemRuby(item) }}
             </rt>
         </ruby>
-        <div v-if="definition" ref="tooltip" class="tooltip" role="tooltip">{{ definition }}</div>
+        <div v-if="definitions" ref="tooltip" class="tooltip" role="tooltip"
+            @mouseenter="cancelHide" @mouseleave="hideTooltip">
+            <div v-for="{ reading, meaning } in definitions" :key="reading">
+                <span v-if="reading" class="reading">{{ reading }} · </span>{{ meaning }}
+            </div>
+        </div>
         <div id="div-translate">{{ translationText }}</div>
     </div>
 </template>
@@ -25,19 +30,47 @@ const data = ref([])
 const thesaurus = shallowRef({})
 const hovered = shallowRef(null)
 const tooltip = ref(null)
-const definition = computed(() => {
+let hideTimer
+
+function cancelHide() {
+    clearTimeout(hideTimer)
+}
+
+function showTooltip(item, el) {
+    cancelHide()
+    hovered.value = { item, el }
+}
+
+function hideTooltip() {
+    cancelHide()
+    hideTimer = setTimeout(() => { hovered.value = null }, 50)
+}
+
+const definitions = computed(() => {
     const item = hovered.value?.item
     if (!item) return
     const dict = thesaurus.value
     const word = [lookupWord(item), item.surface].find(key => Object.hasOwn(dict, key))
-    if (word) return dict[word].map(([reading, meaning]) => `${reading || word} · ${meaning}`).join('\n')
+    if (!word) return
+    const rows = []
+    for (const [reading, meaning] of dict[word]) {
+        const row = { reading: reading || word, meaning }
+        if (reading === item.reading) {
+            if (dict[word].length === 1) row.reading = ''
+            rows.unshift(row)
+        } else rows.push(row)
+    }
+    return rows
 })
 
 watchPostEffect(() => {
     const tip = tooltip.value
-    if (!hovered.value || !definition.value || !tip) return
+    if (!hovered.value || !definitions.value || !tip) return
     const { left, top, bottom } = hovered.value.el.getBoundingClientRect()
-    const y = bottom + tip.offsetHeight + 8 <= innerHeight ? bottom + 4 : top - tip.offsetHeight - 4
+    const requiredHeight = tip.offsetHeight + 8
+    const below = innerHeight - bottom >= requiredHeight || top < requiredHeight
+    const y = below ? bottom + 4 : top - tip.offsetHeight - 4
+    tip.style.setProperty('--gap-top', below ? '-4px' : '100%')
     tip.style.left = Math.max(4, Math.min(left, innerWidth - tip.offsetWidth - 4)) + 'px'
     tip.style.top = Math.max(4, y) + 'px'
 })
@@ -201,6 +234,7 @@ function runGoogleTransV2(text) {
 }
 
 onUnmounted(() => {
+    cancelHide()
     console.log('unmounted');
     delete window.updateData
 });
@@ -222,15 +256,25 @@ onUnmounted(() => {
 .tooltip {
     position: fixed;
     z-index: 1;
-    pointer-events: none;
     width: max-content;
     max-width: min(28rem, 100vw - 24px);
-    white-space: pre-line;
     overflow-wrap: anywhere;
     padding: 4px 8px;
     border-radius: 4px;
     background: white;
     color: black;
+}
+
+/* 让单词和提示框之间的间隙也能接收鼠标事件 */
+.tooltip::before {
+    content: '';
+    position: absolute;
+    inset: var(--gap-top) 0 auto;
+    height: 4px;
+}
+
+.reading {
+    color: #245ac2;
 }
 
 #div-translate {
@@ -301,8 +345,12 @@ a:hover {
 }
 
 @media (prefers-color-scheme: light) {
+    .reading {
+        color: #fcff46;
+    }
+
     .tooltip {
-        background: black;
+        background: rgba(0, 0, 0, 1);
         color: white;
     }
 
