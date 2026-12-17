@@ -6,20 +6,37 @@ namespace ja_learner
     {
         public static AppSettings Settings;
 
+        private static string tomlPath;
+
         /// <summary>
         ///  The main entry point for the application.
         /// </summary>
         [STAThread]
         static void Main()
         {
-#if DEBUG
-            string toml = File.ReadAllText("appsettings_local.toml");
-#else
-            string toml = File.ReadAllText("appsettings.toml");
-#endif
+            tomlPath = File.Exists("appsettings_local.toml") ? "appsettings_local.toml" : "appsettings.toml";
+            UpdateAppSettings();
 
-            Settings = TomlSerializer.Deserialize<AppSettings>(toml);
+            FileSystemWatcher watcher = new FileSystemWatcher();
+
+            watcher.Path = Application.StartupPath;
+            watcher.Filter = tomlPath;
+
+            watcher.NotifyFilter = NotifyFilters.LastWrite;
+            watcher.Changed += OnConfigChanged;
+            watcher.EnableRaisingEvents = true;
+
             Application.Run(new MainForm());
         }
+        private static void OnConfigChanged(object sender, FileSystemEventArgs e)
+        {
+            UpdateAppSettings();
+        }
+        private static void UpdateAppSettings()
+        {
+            string toml = File.ReadAllText(tomlPath);
+            Settings = TomlSerializer.Deserialize<AppSettings>(toml);
+        }
+
     }
 }

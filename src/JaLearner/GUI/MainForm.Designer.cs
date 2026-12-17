@@ -44,7 +44,6 @@
             tabPageText = new TabPage();
             webView = new Microsoft.Web.WebView2.WinForms.WebView2();
             tabControl = new TabControl();
-            timerGetClipboard = new System.Windows.Forms.Timer(components);
             panel1 = new Panel();
             buttonDebug = new Button();
             comboBoxTranslator = new ComboBox();
@@ -222,11 +221,6 @@
             tabControl.Size = new Size(647, 174);
             tabControl.TabIndex = 2;
             // 
-            // timerGetClipboard
-            // 
-            timerGetClipboard.Interval = 15;
-            timerGetClipboard.Tick += timerGetClipboard_Tick;
-            // 
             // panel1
             // 
             panel1.Controls.Add(buttonDebug);
@@ -359,7 +353,6 @@
         private TabPage tabPageText;
         private Microsoft.Web.WebView2.WinForms.WebView2 webView;
         private TabControl tabControl;
-        private System.Windows.Forms.Timer timerGetClipboard;
         private TextBox textBoxHwnd;
         private Button btnSelectWindow;
         private CheckBox checkBoxWindowAttach;

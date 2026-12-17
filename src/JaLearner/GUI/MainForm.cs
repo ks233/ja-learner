@@ -12,6 +12,8 @@ namespace ja_learner
         Size defaultMinSize;
 
         TextAnalyzer textAnalyzer = new TextAnalyzer();
+
+        ClipboardMonitor clipboardMonitor;
         private string sentence = "";
         private bool immersiveMode = false;
         private bool ImmersiveMode
@@ -57,7 +59,31 @@ namespace ja_learner
         public MainForm()
         {
             InitializeComponent();
+
+            clipboardMonitor = new ClipboardMonitor();
+            clipboardMonitor.ClipboardChanged += ClipboardMonitor_ClipboardChanged;
         }
+
+        private void ClipboardMonitor_ClipboardChanged(object? sender, EventArgs e)
+        {
+            UpdateSentenceFromClipboard();
+        }
+
+        private void UpdateSentenceFromClipboard()
+        {
+            try
+            {
+                if (ClipboardMode && Clipboard.ContainsText())
+                {
+                    Sentence = Clipboard.GetText(TextDataFormat.UnicodeText).Trim().Replace("　", "");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString());
+            }
+        }
+
         private async Task InitializeWebView()
         {
             await webView.EnsureCoreWebView2Async(null);
@@ -267,14 +293,7 @@ namespace ja_learner
                 Sentence = Clipboard.GetText(TextDataFormat.UnicodeText).Trim().Replace("　", "");
             }
         }
-        private void timerGetClipboard_Tick(object sender, EventArgs e)
-        {
-            string newSentence = Clipboard.GetText(TextDataFormat.UnicodeText).Trim().Replace("　", "");
-            if (newSentence != "" && newSentence != Sentence)
-            {
-                Sentence = newSentence;
-            }
-        }
+
         private bool ClipboardMode
         {
             get
@@ -284,8 +303,15 @@ namespace ja_learner
             set
             {
                 checkBoxClipboardMode.Checked = value;
-                timerGetClipboard.Enabled = value;
                 btnInputText.Enabled = !value;
+                if (value)
+                {
+                    clipboardMonitor.Start();
+                }
+                else
+                {
+                    clipboardMonitor.Stop();
+                }
             }
         }
 
