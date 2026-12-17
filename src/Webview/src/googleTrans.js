@@ -50,7 +50,8 @@ function googleTransTk(text, callback, tl = "en") {
     });
 }
 
-let auth = ''
+let authPromise;
+let authExpiresAt = 0;
 
 const alternativeKey = new TextDecoder().decode(
     new Uint8Array([
@@ -60,43 +61,46 @@ const alternativeKey = new TextDecoder().decode(
     ])
 );
 
-async function getAuth() {
-    console.log("getAuth")
-    const authResp = await axios.get(
-        "googletrans_api/_/translate_http/_/js/k=translate_http.tr.en_US.YusFYy3P_ro.O/am=AAg/d=1/exm=el_conf/ed=1/rs=AN8SPfq1Hb8iJRleQqQc8zhdzXmF9E56eQ/m=el_main"
-    );
-    let authMatch = authResp.data.match(
-        /['"]x\-goog\-api\-key['"]\s*\:\s*['"](\w{39})['"]/i
-    );
-    if (!authMatch) {
-        auth = alternativeKey
-    } else {
-        auth = authMatch[1];
+function getAuth() {
+    // 并发翻译共用同一次密钥请求。
+    if (!authPromise || Date.now() >= authExpiresAt) {
+        authExpiresAt = Date.now() + 20 * 60 * 1000;
+        authPromise = axios.get(
+            "googletrans_api/_/translate_http/_/js/k=translate_http.tr.en_US.YusFYy3P_ro.O/am=AAg/d=1/exm=el_conf/ed=1/rs=AN8SPfq1Hb8iJRleQqQc8zhdzXmF9E56eQ/m=el_main",
+            { timeout: 10000 }
+        ).then(({ data }) => {
+            const match = data.match(/['"]x-goog-api-key['"]\s*:\s*['"]([\w-]{39})['"]/i);
+            return match?.[1] ?? alternativeKey;
+        }).catch(() => alternativeKey);
     }
+    return authPromise;
+}
+
+function parseTranslation(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const content = template.content;
+    // <i> 包含原文，<b> 包含译文。部分响应只返回 <pre>。
+    content.querySelectorAll('i').forEach(node => node.remove());
+    const sentences = content.querySelectorAll('b');
+    return sentences.length
+        ? Array.from(sentences, node => node.textContent).join(' ')
+        : content.textContent;
 }
 
 async function googleTransV2(text, callback, tl = "en") {
-    console.log('alt', alternativeKey)
-    console.log('v2');
     try {
-        // 获取 auth key
-        if (auth == '') {
-            await getAuth()
-        }
-        console.log("Auth Key:", auth);
-        // 使用 auth key 调用翻译接口
         const headers = {
-            'Content-Type': 'application/application/json+protobuf',
-            'X-goog-api-key': auth
+            'Content-Type': 'application/json+protobuf',
+            'X-goog-api-key': await getAuth()
         };
-        const payload = [[text, "auto", tl], "te"];
+        const pre = document.createElement('pre');
+        pre.textContent = text;
+        const payload = [[[pre.outerHTML], "auto", tl], "te"];
         const response = await axios.post('goog_v2', payload, { headers });
-
-        let result = response.data[0][0];
-        result = transformTkResult(result); // 假设你已定义此函数
-        callback(result);
+        callback(parseTranslation(response.data[0][0]));
     } catch (err) {
-        console.error("Translation error:", err);
+        console.error("Translation error:", err.message);
     }
 }
 
