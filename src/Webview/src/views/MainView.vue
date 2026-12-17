@@ -1,8 +1,8 @@
 <template>
     <div id="root" @dblclick="postMessage('DBLCLICK')" @mousedown.ctrl="postMessage('MOUSEDOWN')" @click.right.prevent>
-        <ruby v-for="item in data">
-            <a @mousedown.middle.prevent="postMessage('[CMD]' + (item.basic == '*' || item.basic == '' ? item.surface : item.basic))"
-                @click.exact.prevent="postMessage(item.basic == '*' || item.basic == '' ? item.surface : item.basic)"
+        <ruby v-for="item in data" @mouseenter="hovered = { item, el: $event.currentTarget }" @mouseleave="hovered = null">
+            <a @mousedown.middle.prevent="postMessage('[CMD]' + lookupWord(item))"
+                @click.exact.prevent="postMessage(lookupWord(item))"
                 @click.shift.prevent="postMessage('APPEND' + item.surface)"
                 :class="item.pos === '助詞' ? 'particle' : '' + item.pos === '名詞' ? 'noun' : ''" class="unselectable">{{
                     item.surface }}</a>
@@ -11,16 +11,36 @@
                 {{ itemRuby(item) }}
             </rt>
         </ruby>
+        <div v-if="definition" ref="tooltip" class="tooltip" role="tooltip">{{ definition }}</div>
         <div id="div-translate">{{ translationText }}</div>
     </div>
 </template>
 
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, shallowRef, computed, watchPostEffect, onMounted, onUnmounted } from 'vue';
 import Kuroshiro from "kuroshiro";
 import { googleTranslation, googleTransTk, googleTransV2 } from "../googleTrans";
 const data = ref([])
+const thesaurus = shallowRef({})
+const hovered = shallowRef(null)
+const tooltip = ref(null)
+const definition = computed(() => {
+    const item = hovered.value?.item
+    if (!item) return
+    const dict = thesaurus.value
+    const word = [lookupWord(item), item.surface].find(key => Object.hasOwn(dict, key))
+    if (word) return dict[word].map(([reading, meaning]) => `${reading || word} · ${meaning}`).join('\n')
+})
+
+watchPostEffect(() => {
+    const tip = tooltip.value
+    if (!hovered.value || !definition.value || !tip) return
+    const { left, top, bottom } = hovered.value.el.getBoundingClientRect()
+    const y = bottom + tip.offsetHeight + 8 <= innerHeight ? bottom + 4 : top - tip.offsetHeight - 4
+    tip.style.left = Math.max(4, Math.min(left, innerWidth - tip.offsetWidth - 4)) + 'px'
+    tip.style.top = Math.max(4, y) + 'px'
+})
 const translationText = ref("")
 const translateKatakana = ref(false)
 
@@ -51,7 +71,17 @@ onMounted(async () => {
     })
 
     postMessage("INIT")
+    try {
+        const response = await fetch('/jitendex-thesaurus.json')
+        thesaurus.value = await response.json()
+    } catch (error) {
+        console.warn('词库加载失败', error)
+    }
 });
+
+function lookupWord({ basic, surface }) {
+    return basic && basic !== '*' ? basic : surface
+}
 
 function setTranslateKatakana(value) {
     translateKatakana.value = value
@@ -127,6 +157,7 @@ function katakanaToEnglish() {
     })
 }
 async function updateData(newData) {
+    hovered.value = null
     clearTranslationText()
     data.value = newData
     // 遍历数组，将每个元素的reading属性转换为平假名
@@ -186,6 +217,20 @@ onUnmounted(() => {
     text-align: center;
     align-items: center; */
     padding: 5px;
+}
+
+.tooltip {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    width: max-content;
+    max-width: min(28rem, 100vw - 24px);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: white;
+    color: black;
 }
 
 #div-translate {
@@ -256,6 +301,11 @@ a:hover {
 }
 
 @media (prefers-color-scheme: light) {
+    .tooltip {
+        background: black;
+        color: white;
+    }
+
     .english {
         color : #535bf2;
     }
