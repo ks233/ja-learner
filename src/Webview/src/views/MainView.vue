@@ -6,7 +6,7 @@
                 @click.shift.prevent="postMessage('APPEND' + item.surface)"
                 :class="item.pos === '助詞' ? 'particle' : '' + item.pos === '名詞' ? 'noun' : ''" class="unselectable">{{
                     item.surface }}</a>
-            <rt @click="setKatakanaBlacklist(item)" :class="{ 'in-blacklist': katakana_blacklist.has(item.surface) }"
+            <rt @click="setKatakanaBlacklist(item)" :class="{ 'in-blacklist': katakana_blacklist.has(item.surface), 'english': shouldShowEnglish(item) }"
                 class="unselectable">
                 {{ itemRuby(item) }}
             </rt>
@@ -76,8 +76,12 @@ function setKatakanaBlacklist(item) {
     }
 }
 
+function shouldShowEnglish(item) {
+    return item.english !== '' && translateKatakana.value === true && !katakana_blacklist.value.has(item.surface);
+}
+
 function itemRuby(item) {
-    if (item.english !== '' && translateKatakana.value === true && !katakana_blacklist.value.has(item.surface)) return item.english
+    if (shouldShowEnglish(item)) return item.english
     return item.reading === '' ? 'ㅤ' : item.reading
 }
 
@@ -231,11 +235,15 @@ a:hover {
 
 .noun {
     /* border-bottom: solid rgba(255, 255, 255, 0.5); */
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.18);
 }
 
 .in-blacklist {
     color: #AAAAAA;
+}
+
+.english {
+    color : #4de4ff;
 }
 
 .unselectable {
@@ -248,6 +256,10 @@ a:hover {
 }
 
 @media (prefers-color-scheme: light) {
+    .english {
+        color : #535bf2;
+    }
+
     .particle {
         color: #ff9900;
     }
