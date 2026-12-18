@@ -145,7 +145,7 @@ namespace ja_learner
             string message = e.TryGetWebMessageAsString();
             if (message == "INIT")
             {
-                webView.SendMessage("katakana.setUseAI", Program.Settings.Katakana.UseAI ? "true" : "false");
+                webView.SendMessage("katakana.setUseAI", Program.Settings.Katakana.UseAI);
                 return;
             }
             // 来自webview的特殊按键事件处理

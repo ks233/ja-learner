@@ -176,14 +176,12 @@ function itemKatakanaToEnglish(item) {
             console.log("???")
             item.english = katakana_cache[surface]
         } else {
-            console.log("get translation", surface)
             if (katakana_useAI) {
                 postMessage("[KATAKANA_GPT]" + surface)
             } else {
                 googleTransV2(surface, res => {
                     item.english = res
                     katakana_cache[surface] = res
-                    return res
                 })
             }
         }
