@@ -32,7 +32,9 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Publish Windows client
-        run: dotnet publish src/JaLearner/ja-learner.csproj -c Release -r win-x64 --self-contained false -o staging/ja-learner
+        run: >-
+          dotnet publish src/JaLearner/ja-learner.csproj -c Release -r win-x64
+          --self-contained false -p:PublishSingleFile=true -o staging/ja-learner
 
       - name: Package and check required files
         run: |
