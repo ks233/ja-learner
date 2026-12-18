@@ -9,7 +9,7 @@ namespace ja_learner
 {
     internal class GptCaller
     {
-        public static async Task<string> Chat(GPTModel model, string systemPrompt, string userPrompt, Action<string> streamCallback = null)
+        public static async Task<string> Chat(GPTModel model, string systemPrompt, string userPrompt, Action<string> streamCallback = null, CancellationTokenSource cts = null)
         {
             OpenAIClientOptions opt = new OpenAIClientOptions() { Endpoint = new Uri(model.ApiUrl) };
             if (RuntimeConfig.UseProxy)
@@ -50,6 +50,7 @@ namespace ja_learner
                 var completionUpdates = chatClient.CompleteChatStreamingAsync(messages, completionOption);
                 await foreach (var completionUpdate in completionUpdates)
                 {
+                    if (cts != null && cts.Token.IsCancellationRequested) break;
                     if (completionUpdate.ContentUpdate.Count > 0)
                     {
                         streamCallback?.Invoke(completionUpdate.ContentUpdate[0].Text);

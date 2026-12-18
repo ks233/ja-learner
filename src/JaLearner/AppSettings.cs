@@ -6,6 +6,7 @@
         public string HttpProxy { get; set; }
         public record GPTSettings(
             string TranslatePrompt,
+            string ExplainModel,
             string ExplainPrompt,
             List<GPTModel> Models
         );

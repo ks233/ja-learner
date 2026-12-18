@@ -23,10 +23,22 @@ namespace ja_learner.GUI
             textBoxSentence.Text = text;
         }
 
-        private void buttonExplain_Click(object sender, EventArgs e)
+        private async void buttonExplain_Click(object sender, EventArgs e)
         {
+            buttonExplain.Enabled = false;
+            buttonExplain.Text = "生成中...";
             webView.SendMessage("md.set", string.Empty); // 清空
-            _ = GptCaller.Chat(Program.Settings.GPT.Models[0], Program.Settings.GPT.ExplainPrompt, textBoxSentence.Text, s => webView.SendMessage("md.append", s));
+            GPTModel model = Program.Settings.GPT.Models.Find(m => m.Alias == Program.Settings.GPT.ExplainModel);
+            if (model == null)
+            {
+                MessageBox.Show("没有找到模型！");
+            }
+            else
+            {
+                await GptCaller.Chat(model, Program.Settings.GPT.ExplainPrompt, textBoxSentence.Text, s => webView.SendMessage("md.append", s));
+            }
+            buttonExplain.Enabled = true;
+            buttonExplain.Text = "分析";
         }
     }
 }

@@ -1,7 +1,6 @@
-﻿using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.VisualBasic;
+using Microsoft.Web.WebView2.Core;
 using System.Diagnostics;
-using Microsoft.VisualBasic;
-using System.Text.Json;
 
 namespace ja_learner
 {
@@ -13,7 +12,8 @@ namespace ja_learner
 
         TextAnalyzer textAnalyzer = new TextAnalyzer();
 
-        private Task<string> gptTranslationTask;
+        Task<string> gptTranslationTask;
+        CancellationTokenSource gptTranslationCts;
 
         ClipboardMonitor clipboardMonitor;
         private string sentence = "";
@@ -95,7 +95,9 @@ namespace ja_learner
 
         private async void MainForm_Load(object sender, EventArgs e)
         {
+
             checkBoxClipboardMode.Enabled = false;
+
             // 初始化 webview
             await InitializeWebView();
 #if DEBUG
@@ -210,16 +212,6 @@ namespace ja_learner
             }));
         }
 
-        private void AppendTranslationText(string text)
-        {
-            webView.SendMessage("appendTranslationText", text);
-        }
-        private void ClearTranslationText()
-        {
-            webView.SendMessage("clearTranslationText", 0);
-        }
-
-
         private void MainForm_SizeChanged(object sender, EventArgs e)
         {
             if (timerWindowAttach.Enabled)
@@ -231,7 +223,6 @@ namespace ja_learner
                 }
             }
         }
-
 
         private Point locationBefore; // 记录普通模式下窗口的位置
         private Size sizeBefore; // 记录普通模式下窗口的大小
@@ -358,7 +349,6 @@ namespace ja_learner
             }
         }
 
-
         private void textBoxHwnd_TextChanged(object sender, EventArgs e)
         {
             try
@@ -382,6 +372,8 @@ namespace ja_learner
 
         private void TranslateSentence()
         {
+            gptTranslationCts?.Cancel();
+            webView.SendMessage("clearTranslationText", 0);
             if (comboBoxTranslator.SelectedIndex == 0)
             {
                 // 谷歌翻译
@@ -394,10 +386,11 @@ namespace ja_learner
             }
             else
             {
-                ClearTranslationText();
                 var prompt = Program.Settings.GPT.TranslatePrompt;
                 var model = Program.Settings.GPT.Models[comboBoxTranslator.SelectedIndex - 2];
-                gptTranslationTask = GptCaller.Chat(model, prompt, sentence, AppendTranslationText);
+                gptTranslationCts = new CancellationTokenSource();
+                gptTranslationTask = GptCaller.Chat(model, prompt, sentence,
+                    res => webView.SendMessage("appendTranslationText", res), gptTranslationCts);
             }
         }
 
@@ -516,6 +509,7 @@ namespace ja_learner
         private void buttonDebug_Click(object sender, EventArgs e)
         {
             Debug.WriteLine("Debug");
+            Sentence = "『スト6』×『名探偵プリキュア！』コラボインタビュー。カプコンの愛が強すぎて思わずコンテンツを作りすぎた!? その要因は東映アニメーションのレスポンスのよさにあり";
         }
     }
 }
