@@ -15,31 +15,32 @@
 
 ## 功能介绍
 
-* **语句分析**：用不同样式区分句子成分，为句子中的汉字注音
-* **单词查询**：点击单词一键查询 MOJi 辞書，哪里不会点哪里
-* **参考翻译**：支持谷歌翻译与 AI 翻译，把握句子整体含义
-* **片假不留**：还原片假名的外来语源或含义，满屏片假名也不怕
-* **游戏文本分析**：吸附并跟随游戏窗口，配合文本提取工具，实时分析游戏文本
-* **AI 讲解**：调用 AI 讲解句子中的单词和语法成分，渲染为易读的 Markdown
-* **自定义脚本**：灵活衔接个性化工作流，例如打开外部词典、连接 Anki。
+- **语句分析**：用不同样式区分句子成分，为句子中的汉字注音
+- **单词查询**：点击单词一键查询 MOJi 辞書，哪里不会点哪里
+- **参考翻译**：支持谷歌翻译与 AI 翻译，把握句子整体含义
+- **片假不留**：还原片假名的外来语源或含义，满屏片假名也不怕
+- **游戏文本分析**：吸附并跟随游戏窗口，配合文本提取工具，实时分析游戏文本
+- **AI 讲解**：调用 AI 讲解句子中的单词和语法成分，渲染为易读的 Markdown
+- **自定义脚本**：灵活衔接个性化工作流，例如打开外部词典、连接 Anki
 
 ## 使用说明
 
 ### 分析与查词
 
-* 读取剪贴板或手动输入句子
-* 勾选“片假不留”把片假名单词翻译成英文
-  * 默认使用谷歌翻译，可以在 `appsettings.toml` 中改为使用 AI。
-  * 点击片假名单词上方的英文可以隐藏该单词的翻译，再点一下恢复显示，用于屏蔽错误的翻译结果，或让 AI 重新生成标注
-* 可以用 CTRL + 滚轮调整分析界面的显示大小
-  * 本质浏览器套壳，你甚至可以按 F12 打开控制台（
-* 在语句分析界面点击单词快速查词
-  * 左键点击单词：在词典窗口中显示 MOJi 辞書的搜索结果
-  * 中键点击单词：在浏览器中打开单词在 MOJi 辞書的搜索页面
-  * SHIFT + 左键点击单词：在搜索内容末尾追加单词
-* 词典窗口手动搜索
-  * 双击搜索框清空搜索内容
-  * 点击链接跳转至对应的词典网站
+- 读取剪贴板或手动输入句子
+- 将鼠标悬停在单词上，快速查询离线词典
+- 勾选“片假不留”把片假名单词翻译成英文
+  - 默认使用谷歌翻译，可以在 `appsettings.toml` 中改为使用 AI。
+  - 点击片假名单词上方的英文可以隐藏该单词的翻译，再点一下恢复显示，用于屏蔽错误的翻译结果，或让 AI 重新生成标注
+- 可以用 CTRL + 滚轮调整分析界面的显示大小
+  - 本质浏览器套壳，你甚至可以按 F12 打开控制台（
+- 在语句分析界面点击单词快速查词
+  - 左键点击单词：在词典窗口中显示 MOJi 辞書的搜索结果
+  - 中键点击单词：在浏览器中打开单词在 MOJi 辞書的搜索页面
+  - SHIFT + 左键点击单词：在搜索内容末尾追加单词
+- 词典窗口手动搜索
+  - 双击搜索框清空搜索内容
+  - 点击链接跳转至对应的词典网站
 
 ![demo](README/demo.gif)
 
@@ -137,9 +138,10 @@ Command = "open-in-notepad.bat"
 
 使用的第三方工具与参考资料：
 
-* 形态分析：[taku910/mecab](https://github.com/taku910/mecab) 的 .Net 移植版本 [kekyo/MeCab.DotNet](https://github.com/kekyo/MeCab.DotNet)
-* ChatGPT：[openai/openai-dotnet](https://github.com/openai/openai-dotnet)
-* 前端页面：[WebView2 控件](https://www.nuget.org/packages/Microsoft.Web.WebView2)，Vite + Vue
-* 单词搜索：[MOJi 辞書](https://www.mojidict.com/)
-* 谷歌翻译：参考了 [FilipePS/Traduzir-paginas-web](https://github.com/FilipePS/Traduzir-paginas-web) 的 API 调用方式
-* 其它参考资源：[taishi-i/awesome-japanese-nlp-resources](https://github.com/taishi-i/awesome-japanese-nlp-resources)
+- 形态分析：[taku910/mecab](https://github.com/taku910/mecab) 的 .Net 移植版本 [kekyo/MeCab.DotNet](https://github.com/kekyo/MeCab.DotNet)
+- ChatGPT：[openai/openai-dotnet](https://github.com/openai/openai-dotnet)
+- 前端页面：[WebView2 控件](https://www.nuget.org/packages/Microsoft.Web.WebView2)，Vite + Vue
+- 单词搜索：[MOJi 辞書](https://www.mojidict.com/)
+- 谷歌翻译：参考了 [FilipePS/Traduzir-paginas-web](https://github.com/FilipePS/Traduzir-paginas-web) 的 API 调用方式
+- 其它参考资源：[taishi-i/awesome-japanese-nlp-resources](https://github.com/taishi-i/awesome-japanese-nlp-resources)
+- 悬停词典：从 [greyindex/jitendex-yomitan-zh](https://github.com/greyindex/jitendex-yomitan-zh) 整理
