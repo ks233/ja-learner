@@ -26,6 +26,7 @@ namespace ja_learner
             //watcher.Changed += OnConfigChanged;
             //watcher.EnableRaisingEvents = true;
 
+            ApplicationConfiguration.Initialize();
             Application.Run(new MainForm());
         }
         private static void OnConfigChanged(object sender, FileSystemEventArgs e)
