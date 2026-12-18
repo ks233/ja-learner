@@ -47,12 +47,8 @@ namespace ja_learner
             {
                 sentence = value;
                 dictForm.UpdateTranslationPanelText(sentence);
-                UpdateMecabResult(RunMecab());
-                if (checkBoxAutoTranslate.Checked)
-                {
-                    _ = TranslateSentence();
-                }
-
+                UpdateMecabResult(textAnalyzer.Analyze(sentence));
+                if (checkBoxAutoTranslate.Checked) TranslateSentence();
             }
         }
 
@@ -97,6 +93,7 @@ namespace ja_learner
 
         private async void MainForm_Load(object sender, EventArgs e)
         {
+            checkBoxClipboardMode.Enabled = false;
             // 初始化 webview
             await InitializeWebView();
 #if DEBUG
@@ -112,8 +109,9 @@ namespace ja_learner
 
             // 初始化 DictForm
             dictForm = new DictForm(this);
-            dictForm.Show();
-            dictForm.Hide();
+            await dictForm.Initialize();
+
+            checkBoxClipboardMode.Enabled = true;
             UpdateExtraPromptCombobox();
 
             // 初始化 MainForm
@@ -185,7 +183,7 @@ namespace ja_learner
                     var res = await Task.Run(() =>
                         GptCaller.Chat(model, prompt, $"完整句子：{Sentence}\n单词：{word}")
                     );
-                    webView.SendMessage("katakana.updateWord", JsonSerializer.Serialize<string[]>([word, res]));
+                    webView.SendMessage("katakana.updateWord", new string[] { word, res });
                 }
                 catch (Exception ex)
                 {
@@ -199,23 +197,24 @@ namespace ja_learner
             Focus();
         }
 
-        private string RunMecab()
+        private void UpdateMecabResult(List<TextAnalyzerResult> analyzerResults)
         {
-            return textAnalyzer.AnalyzeResultToJson(textAnalyzer.Analyze(sentence));
+            webView.SendMessage("updateData", analyzerResults.Select(r => new
+            {
+                surface = r.Surface,
+                pos = r.Pos,
+                basic = r.Basic,
+                reading = r.Reading
+            }));
         }
 
-        private async void UpdateMecabResult(string json)
+        private void AppendTranslationText(string text)
         {
-            await webView.ExecuteScriptAsync($"updateData({json})");
+            webView.SendMessage("appendTranslationText", text);
         }
-
-        private async void AppendTranslationText(string text)
+        private void ClearTranslationText()
         {
-            await webView.ExecuteScriptAsync($"appendTranslationText('{text}')");
-        }
-        private async void ClearTranslationText()
-        {
-            await webView.ExecuteScriptAsync($"clearTranslationText()");
+            webView.SendMessage("clearTranslationText", 0);
         }
 
 
@@ -379,30 +378,32 @@ namespace ja_learner
             }
         }
 
-        async private Task TranslateSentence()
+        private void TranslateSentence()
         {
             if (comboBoxTranslator.SelectedIndex == 0)
             {
                 // 谷歌翻译
-                await webView.ExecuteScriptAsync($"runGoogleTransV2(\"{sentence.Replace("\r\n", "")}\")");
+                webView.SendMessage("runGoogleTransV2", sentence.Replace("\r\n", ""));
             }
             else if (comboBoxTranslator.SelectedIndex == 1)
             {
                 // 谷歌翻译备用接口
-                await webView.ExecuteScriptAsync($"runGoogleTrans(\"{sentence.Replace("\r\n", "")}\")");
+                webView.SendMessage("runGoogleTrans", sentence.Replace("\r\n", ""));
             }
             else
             {
                 ClearTranslationText();
                 var prompt = Program.Settings.GPT.TranslatePrompt;
                 var model = Program.Settings.GPT.Models[comboBoxTranslator.SelectedIndex - 2];
+                // 测试连续调用 5 次 Ollama 为什么会崩溃？
+                // System.AccessViolationException:“Attempted to read or write protected memory. This is often an indication that other memory is corrupt.”
                 _ = GptCaller.Chat(model, prompt, sentence, AppendTranslationText);
             }
         }
 
         private void buttonTranslate_Click(object sender, EventArgs e)
         {
-            _ = TranslateSentence();
+            TranslateSentence();
         }
 
         private void checkBoxTopmost_CheckedChanged(object sender, EventArgs e)
@@ -410,6 +411,7 @@ namespace ja_learner
             TopMost = checkBoxTopmost.Checked;
         }
 
+        #region 额外 prompt 设置
         private void buttonUpdateExtraPrompt_Click(object sender, EventArgs e)
         {
             RuntimeConfig.UpdateExtraPrompt();
@@ -454,13 +456,14 @@ namespace ja_learner
         {
             UpdateExtraPromptCombobox();
         }
+        #endregion
 
-        async private void checkBoxTranslateKatakana_CheckedChanged(object sender, EventArgs e)
+        private void checkBoxTranslateKatakana_CheckedChanged(object sender, EventArgs e)
         {
-            string param = checkBoxTranslateKatakana.Checked ? "true" : "false";
-            await webView.ExecuteScriptAsync($"setTranslateKatakana({param})");
+            webView.SendMessage("setTranslateKatakana", checkBoxTranslateKatakana.Checked);
         }
 
+        #region 调整窗口大小
         // https://stackoverflow.com/questions/31199437/borderless-and-resizable-form-c
         // 从↑抄来的代码，无边框模式下可调整窗口大小
         const int WM_NCHITTEST = 0x0084;
@@ -488,8 +491,9 @@ namespace ja_learner
                 return cp;
             }
         }
+        #endregion
 
-        // 窗口拖拽
+        #region 窗口拖拽
         public const int WM_NCLBUTTONDOWN = 0xA1;
         public const int HT_CAPTION = 0x2;
 
@@ -503,7 +507,7 @@ namespace ja_learner
             ReleaseCapture();
             SendMessage(Handle, WM_NCLBUTTONDOWN, HT_CAPTION, 0);
         }
-
+        #endregion
         private void checkBoxUseProxy_CheckedChanged(object sender, EventArgs e)
         {
             RuntimeConfig.UseProxy = checkBoxUseProxy.Checked;

@@ -1,4 +1,5 @@
 ﻿using MeCab;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace ja_learner
@@ -10,11 +11,6 @@ namespace ja_learner
         public string Pos;// 词性
         public string Basic;// 基本型
         public string Reading;// 读音
-        public readonly string ToJson()
-        {
-
-            return $"{{surface:'{Surface}',pos:'{Pos}',basic:'{Basic}',reading:'{Reading}'}}";
-        }
     }
 
 
@@ -23,10 +19,12 @@ namespace ja_learner
     {
         private MeCabParam parameter;
         private MeCabTagger tagger;
-        public TextAnalyzer() {
+        public TextAnalyzer()
+        {
             // 初始化 mecab dotnet
             parameter = new MeCabParam();
-            if (Directory.Exists("dic/userdic")){
+            if (Directory.Exists("dic/userdic"))
+            {
                 // 读取用户词典
                 string[] userdic = Directory.GetFiles("dic/userdic");
                 for (int i = 0; i < userdic.Length; i++)
@@ -48,13 +46,14 @@ namespace ja_learner
                 {
                     TextAnalyzerResult result = new TextAnalyzerResult();
                     // unidic里有些词的解析结果会有双引号，双引号里面有逗号，导致Split错位，所以先把双引号中间清空再Split
-                    var features = Regex.Replace(node.Feature, "\"[^\"]*\"", "").Split(','); 
-                    
+                    var features = Regex.Replace(node.Feature, "\"[^\"]*\"", "").Split(',');
+
                     //MessageBox.Show(node.Feature);
                     // 这个mecab库好像没办法用dicrc自定义输出格式，dicrc只对个别属性生效
                     // 那只能用数组长度来判断了，如果很长说明是unidic，否则就是ipadic（默认词典）
                     result.Surface = node.Surface;
-                    if (features.Length > 16) {
+                    if (features.Length > 16)
+                    {
                         // unidic
                         result.Pos = features[0];
                         result.Basic = features[7];
@@ -63,12 +62,12 @@ namespace ja_learner
                         {
                             result.Reading = "";
                         }
-                        if(Regex.IsMatch(result.Surface, @"^[a-zA-Z0-9]+$"))
+                        if (Regex.IsMatch(result.Surface, @"^[a-zA-Z0-9]+$"))
                         {
                             result.Reading = "";
                         }
                     }
-                    else if(features.Length > 6) 
+                    else if (features.Length > 6)
                     {
                         // ipadic
                         result.Pos = features[0];
@@ -79,17 +78,6 @@ namespace ja_learner
                 }
             }
             return results;
-        }
-
-        public string AnalyzeResultToJson(List<TextAnalyzerResult> results)
-        {
-            string result = "[";
-            foreach (TextAnalyzerResult r in results)
-            {
-                result += $"{r.ToJson()},";
-            }
-            result += "]";
-            return result;
         }
     }
 }

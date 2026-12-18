@@ -102,7 +102,6 @@
             Name = "DictForm";
             Text = "KS的日语学习工具";
             FormClosing += DictForm_FormClosing;
-            Load += DictForm_Load;
             ((System.ComponentModel.ISupportInitialize)webView).EndInit();
             tabControl1.ResumeLayout(false);
             tabPageDict.ResumeLayout(false);

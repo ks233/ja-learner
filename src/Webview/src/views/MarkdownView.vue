@@ -17,14 +17,14 @@ const curentHTML = computed(() => marked.parse(currentMarkdown.value))
 onMounted(() => {
     curentHTML.value = marked.parse('# Marked in the browser\n\nRendered by **marked**.');
     window.chrome.webview.addEventListener('message', event => {
-        const { type, text } = event.data
+        const { type, payload } = event.data
 
         switch (type) {
             case 'md.set':
-                currentMarkdown.value = text
+                currentMarkdown.value = payload
                 break
             case 'md.append':
-                currentMarkdown.value += text
+                currentMarkdown.value += payload
                 break
         }
     })

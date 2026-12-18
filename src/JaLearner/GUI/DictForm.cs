@@ -7,10 +7,6 @@ namespace ja_learner
     public partial class DictForm : Form
     {
         public Form mainForm;
-        public DictForm()
-        {
-            InitializeComponent();
-        }
 
         public DictForm(Form _mainForm)
         {
@@ -33,7 +29,7 @@ namespace ja_learner
             string message = e.TryGetWebMessageAsString();
             if (message == "INIT")
             {
-                webView.SendMessage("init.extensions", JsonSerializer.Serialize(Program.Settings.Extensions.Select(ext => ext.Name).ToArray()));
+                webView.SendMessage("init.extensions", Program.Settings.Extensions.Select(ext => ext.Name).ToArray());
                 return;
             }
             if (message.StartsWith("EXT"))
@@ -63,7 +59,7 @@ namespace ja_learner
         public async void SearchText(string text)
         {
             tabControl1.SelectedTab = tabControl1.TabPages["tabPageDict"];
-            string result = await webView.ExecuteScriptAsync($"searchText('{text}')");
+            webView.SendMessage("searchText", text);
         }
 
         private void DictForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -84,7 +80,7 @@ namespace ja_learner
             Activate();
         }
 
-        private async void DictForm_Load(object sender, EventArgs e)
+        public async Task Initialize()
         {
             await InitializeWebView();
 #if DEBUG
@@ -94,9 +90,9 @@ namespace ja_learner
 #endif
         }
 
-        async public void UpdateTranslationPanelText(string text)
+        public void UpdateTranslationPanelText(string text)
         {
-            await webView.ExecuteScriptAsync($"setCurrentText('{text}')");
+            webView.SendMessage("setCurrentText", text);
             translationPanel.UpdateText(text);
         }
     }
