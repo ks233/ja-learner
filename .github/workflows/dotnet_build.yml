@@ -39,7 +39,7 @@ jobs:
           $app = 'staging/ja-learner'
           Copy-Item src/Webview/dist "$app/dist" -Recurse
           New-Item -ItemType Directory -Force "$app/extra_prompts"
-          foreach ($file in 'ja-learner.exe', 'appsettings.json', 'dic/sys.dic', 'dist/index.html') {
+          foreach ($file in 'ja-learner.exe', 'appsettings.toml', 'dic/sys.dic', 'dist/index.html') {
             if (!(Test-Path "$app/$file" -PathType Leaf)) { throw "Missing $file" }
           }
           Compress-Archive -Path $app -DestinationPath ja-learner-win-x64.zip
