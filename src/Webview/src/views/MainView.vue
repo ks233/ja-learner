@@ -6,7 +6,8 @@
                 @click.shift.prevent="postMessage('APPEND' + item.surface)"
                 :class="item.pos === '助詞' ? 'particle' : '' + item.pos === '名詞' ? 'noun' : ''" class="unselectable">{{
                     item.surface }}</a>
-            <rt @click="setKatakanaBlacklist(item)" :class="{ 'in-blacklist': katakana_blacklist.has(item.surface), 'english': shouldShowEnglish(item) }"
+            <rt @click="setKatakanaBlacklist(item)"
+                :class="{ 'in-blacklist': katakana_blacklist.has(item.surface), 'english': shouldShowEnglish(item) }"
                 class="unselectable">
                 {{ itemRuby(item) }}
             </rt>
@@ -84,24 +85,7 @@ let katakana_useAI = false;
 
 onMounted(async () => {
     console.log('mounted');
-    window.updateData = updateData
-    window.clearTranslationText = clearTranslationText
-    window.appendTranslationText = appendTranslationText
-    window.runGoogleTrans = runGoogleTrans
-    window.runGoogleTransV2 = runGoogleTransV2
-    window.setTranslateKatakana = setTranslateKatakana
-
-    window.chrome.webview.addEventListener('message', event => {
-        const { type, text } = event.data
-
-        switch (type) {
-            case 'katakana.updateWord':
-                setKatakana(...JSON.parse(text))
-                break
-            case 'katakana.setUseAI':
-                katakana_useAI = text === "true";
-        }
-    })
+    window.chrome.webview.addEventListener('message', handleMessage)
 
     postMessage("INIT")
     try {
@@ -111,6 +95,41 @@ onMounted(async () => {
         console.warn('词库加载失败', error)
     }
 });
+
+onUnmounted(() => {
+    // 避免热重载后重复注册事件
+    window.chrome.webview.removeEventListener('message', handleMessage)
+})
+
+function handleMessage(event) {
+    const { type, payload } = event.data
+    console.log(type, payload)
+    switch (type) {
+        case 'katakana.updateWord':
+            setKatakana(...payload);
+            break;
+        case 'katakana.setUseAI':
+            katakana_useAI = payload;
+            break;
+        case 'updateData':
+            updateData(payload)
+            break;
+        case 'clearTranslationText':
+            clearTranslationText()
+            break;
+        case 'appendTranslationText':
+            appendTranslationText(payload)
+            break;
+        case 'runGoogleTrans':
+            runGoogleTrans(payload)
+            break;
+        case 'runGoogleTransV2':
+            runGoogleTransV2(payload)
+            break;
+        case 'setTranslateKatakana':
+            setTranslateKatakana(payload)
+    }
+}
 
 function lookupWord({ basic, surface }) {
     return basic && basic !== '*' ? basic : surface
@@ -332,7 +351,7 @@ a:hover {
 }
 
 .english {
-    color : #4de4ff;
+    color: #4de4ff;
 }
 
 .unselectable {
@@ -355,7 +374,7 @@ a:hover {
     }
 
     .english {
-        color : #535bf2;
+        color: #535bf2;
     }
 
     .particle {

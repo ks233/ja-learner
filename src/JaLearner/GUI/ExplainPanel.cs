@@ -1,8 +1,9 @@
-﻿namespace ja_learner.GUI
+﻿using System.Text;
+
+namespace ja_learner.GUI
 {
     public partial class ExplainPanel : UserControl
     {
-        private GptCaller model;
         public ExplainPanel()
         {
             InitializeComponent();
@@ -23,14 +24,9 @@
         }
 
         private void buttonExplain_Click(object sender, EventArgs e)
-        { 
-            var markdownContent = "";
+        {
             webView.SendMessage("md.set", string.Empty); // 清空
-            _ = GptCaller.Chat(Program.Settings.GPT.Models[0], Program.Settings.GPT.ExplainPrompt, textBoxSentence.Text, res =>
-            {
-                markdownContent += res;
-                webView.SendMessage("md.append", res); // 增量
-            });
+            _ = GptCaller.Chat(Program.Settings.GPT.Models[0], Program.Settings.GPT.ExplainPrompt, textBoxSentence.Text, s => webView.SendMessage("md.append", s));
         }
     }
 }

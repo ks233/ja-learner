@@ -76,17 +76,31 @@ const currentText = ref('')
 const extensions = ref([])
 
 onMounted(() => {
-    window.chrome.webview.addEventListener('message', event => {
-        const { type, text } = event.data
-
-        switch (type) {
-            case 'init.extensions':
-                extensions.value = JSON.parse(text)
-                break
-        }
-    })
+    window.chrome.webview.addEventListener('message', handleMessage)
     window.chrome.webview.postMessage("INIT")
 })
+
+onUnmounted(() => {
+    // 避免热重载后重复注册事件
+    window.chrome.webview.removeEventListener('message', handleMessage)
+})
+
+function handleMessage(event) {
+    const { type, payload } = event.data
+
+    console.log(type, payload)
+    switch (type) {
+        case 'init.extensions':
+            extensions.value = payload
+            break
+        case 'searchText':
+            search(payload)
+            break
+        case 'setCurrentText':
+            setCurrentText(payload)
+            break
+    }
+}
 
 const cahce_search = {}
 
