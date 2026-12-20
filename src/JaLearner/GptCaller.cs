@@ -22,10 +22,6 @@ namespace ja_learner
                 opt.Transport = new HttpClientPipelineTransport(httpClient);
             }
 
-            if (RuntimeConfig.useExtraPrompt)
-            {
-                systemPrompt += RuntimeConfig.ExtraPrompt;
-            }
             ChatClient chatClient = new(
                     model: model.ModelName,
                     credential: new ApiKeyCredential(model.ApiKey),
@@ -34,7 +30,12 @@ namespace ja_learner
                 );
 
             List<ChatMessage> messages = new List<ChatMessage>();
+
             messages.Add(new SystemChatMessage(systemPrompt));
+            if (RuntimeConfig.useExtraPrompt)
+            {
+                messages.Add(RuntimeConfig.ExtraPrompt);
+            }
             messages.Add(new UserChatMessage(userPrompt));
             ChatCompletionOptions completionOption = new();
 
