@@ -210,6 +210,10 @@ async function updateData(newData) {
     hovered.value = null
     clearTranslationText()
     data.value = newData
+    data.reading ??= '';
+    data.basic ??= '';
+    data.pos ??= '';
+    
     // 遍历数组，将每个元素的reading属性转换为平假名
     data.value.forEach(element => {
         element.reading = Kuroshiro.Util.kanaToHiragna(element.reading)
