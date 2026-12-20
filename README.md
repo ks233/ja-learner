@@ -36,7 +36,7 @@
   - 本质浏览器套壳，你甚至可以按 F12 打开控制台（
 - 在语句分析界面点击单词快速查词
   - 左键点击单词：在词典窗口中显示 MOJi 辞書的搜索结果
-  - 中键点击单词：在浏览器中打开单词在 MOJi 辞書的搜索页面
+  - 中键点击单词：调用第一个自定义脚本（默认为谷歌搜索）
   - SHIFT + 左键点击单词：在搜索内容末尾追加单词
 - 词典窗口手动搜索
   - 双击搜索框清空搜索内容
@@ -58,13 +58,13 @@
 
 ### 参考翻译
 
-目前支持了谷歌翻译和 GPT 翻译。其中谷歌翻译无需配置，可以免费无限制使用，而 GPT 需要配置 API Key，消耗 API 余额。
+目前支持了谷歌翻译和 GPT 翻译。其中谷歌翻译无需配置即可免费使用，而 GPT 需要配置 API Key，付费模型需要消耗 API 余额。
 
 #### 谷歌翻译 & 谷歌生草机
 
 两个接口调用方式不同，通常前者翻译质量更好。
 
-> 如果你的网络环境无法访问谷歌翻译，可以尝试使用 [GoodCoder666/GoogleTranslate_IPFinder](https://github.com/GoodCoder666/GoogleTranslate_IPFinder) 等工具扫描可用 IP，然后修改 HOST。
+> 如果你的网络环境无法访问谷歌翻译，可以尝试使用 [GoodCoder666/GoogleTranslate_IPFinder](https://github.com/GoodCoder666/GoogleTranslate_IPFinder) 等工具扫描可用 IP，然后修改 HOSTS 文件。
 
 #### 使用 GPT（需要 API Key）
 
@@ -90,7 +90,7 @@ ModelName = "qwen3.5:4b"
 
 各种 Prompt 也可以在配置文件中自行修改，完成配置后就可以翻译和解释文本了。
 
-![gpt](README/gpt.gif)
+![gpt](README/gpt.png)
 
 ### 沉浸模式
 
@@ -122,15 +122,35 @@ Command = "open-in-notepad.bat"
 
 你可以用 AI 编写脚本，实现任何你需要的功能，如查询外部词典、接入 Anki 等，但要注意脚本的安全性。
 
+### 鼠标悬停查词
+
+v0.5 新增了离线词典，将鼠标悬停在单词上，即可快速查看释义。
+
+词典涵盖了 40w+ 词条，经过数据清洗与释义精简，每条释义均控制在 20 字以内，以便快速理解词义，保持流畅的阅读体验。
+
+![hover](README/hover.png)
+
 ## 使用建议
 
-本项目的分词与注音功能基于 MeCab，虽然整体准确率还算可以，但有时会犯一些低级错误，比如在某些语境下把<ruby>身体<rt>からだ</rt></ruby>注音为 しんたい、把<ruby>二人<rt>ふたり</rt></ruby>注音为 ににん，遇到读音特殊的人名也无法正确注音。用词汇更丰富的 [UniDic](https://clrd.ninjal.ac.jp/unidic/) 词典替换 `dic` 文件夹中默认的 IPADIC 效果会稍好一些。
+### 分词与注音
 
-关于翻译引擎，谷歌翻译大部分时候足够靠谱，但由于日译中会用英语作为中间语言，有时候结果很怪。AI 大模型普遍表现不错，且能用额外 Prompt 定制翻译风格、提供语境和背景知识，翻译作品文本时一致性更强。本地小模型基本纯属娱乐，适合折腾着玩、搞节目效果（笑）。毕竟都是机翻，仅供参考，建议把本软件当做一个精读工具而不是翻译器，把注意力放在日语原文上。
+本项目的分词与注音功能基于 MeCab，整体准确率还不错，但有时会出现断句和多音词标注错误，用词汇更丰富的 [UniDic](https://clrd.ninjal.ac.jp/unidic/) 词典替换 `dic` 文件夹中默认的 IPADIC 效果会稍好一些，但仍有概率出错。
 
-外来语标注默认使用谷歌翻译将片假名单词翻译为英语，谷歌翻译无法结合语境处理同音词，也无法区分一个词是外来语、拟声词还是日语的非标准写法，而 AI 的表现就会好很多。用 AI 分析片假名看似 token 开销大，但软件会缓存已标注的片假名，减少重复调用，蹬一天也用不了几毛钱，推荐尝试。
+如果遇到可疑的注音或翻译，建议结合 AI 的文本解释来理解，并查询更权威的词典如 [Weblio 辞書](https://www.weblio.jp/)、大辞林、小学馆日中，网络用语可以查 [ニコニコ大百科](https://dic.nicovideo.jp/)。
 
-根据作者自己的使用体验，软件的整体准确率还可以接受，但还是不建议完全初学者使用，以免被误导。如果遇到可疑的注音或翻译，建议查询更权威的词典，比如 [Weblio 辞書](https://www.weblio.jp/)、大辞林、小学馆日中，网络用语可以查 [ニコニコ大百科](https://dic.nicovideo.jp/)。
+### 翻译引擎
+
+即使不配置任何 API Key，开箱即用的谷歌翻译也能基本满足日常使用。
+
+阅读视觉小说时，可以配置大模型并自定义额外 prompt，得到一致性更强、专有名词更准确的翻译。
+
+如果愿意折腾，也可以尝试小模型，个人觉得 [Index-Translate](https://github.com/bilibili/Index-Translate) 的 9B 版本效果不错。
+
+### 外来语标注
+
+默认使用谷歌翻译，将片假名单词翻译为英语，大部分时候够用，但遇到同音词、拟声词、日语的非标准写法容易出错。
+
+用 AI 效果意外地好，不仅解决了谷歌翻译的问题，甚至可以自定义需求，用 `[德]Arbeit` 这种形式标出源语言。软件会缓存已标注的片假名，减少重复调用，实际 token 开销不会太多，推荐尝试。
 
 ## 相关项目
 
@@ -144,4 +164,4 @@ Command = "open-in-notepad.bat"
 - 单词搜索：[MOJi 辞書](https://www.mojidict.com/)
 - 谷歌翻译：参考了 [FilipePS/Traduzir-paginas-web](https://github.com/FilipePS/Traduzir-paginas-web) 的 API 调用方式
 - 其它参考资源：[taishi-i/awesome-japanese-nlp-resources](https://github.com/taishi-i/awesome-japanese-nlp-resources)
-- 悬停词典：从 [greyindex/jitendex-yomitan-zh](https://github.com/greyindex/jitendex-yomitan-zh) 整理
+- 离线词典：从 [greyindex/jitendex-yomitan-zh](https://github.com/greyindex/jitendex-yomitan-zh) 整理
